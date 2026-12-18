@@ -4,7 +4,7 @@ const metadata = {
   id: "basement-brawl-8",
   title: "Basement Brawl 8",
   description: "October 1, 2026",
-  order: 2,
+  order: 5,
   photos: [
     {
       file: "dsc_0131.webp",
