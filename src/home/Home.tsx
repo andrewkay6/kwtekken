@@ -218,6 +218,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
 
   const mediaRef = useRef<HTMLDivElement | null>(null);
   const switchingRef = useRef(false);
+  const progressRef = useRef<HTMLSpanElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
   const rotationRef = useRef<ClipRotation | null>(null);
@@ -331,6 +332,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
         const video = videoRef.current;
 
         if (video) {
+          video.dataset.clipId = clip.id;
           video.src = entry.mp4Url;
           video.load();
 
@@ -359,6 +361,15 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
     void ensureClipAssets(clip, true);
   }, [highlights, activeIndex, wantsPlayback, assets, ensureClipAssets]);
 
+  // Read the media clock so buffering, pause and seeking need no timer.
+  const updateProgress = useCallback(() => {
+    const fill = progressRef.current;
+    const video = videoRef.current;
+    if (!fill || !video || fill.dataset.clipId !== video.dataset.clipId) return;
+    const ratio = video.duration > 0 ? video.currentTime / video.duration : 0;
+    fill.style.transform = `scaleX(${Math.min(1, Math.max(0, ratio))})`;
+  }, []);
+
   // Begin while the final frames are still moving. A skip uses the same
   // fade, but waits for it to finish before changing the caption or source.
   useEffect(() => {
@@ -373,6 +384,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
     let frame = 0;
     const checkEnd = () => {
       if (video.paused) return;
+      if (!motion.matches) updateProgress();
       if (!motion.matches && video.duration - video.currentTime <= 0.18 &&
           video.duration > 0.5 && (rotationRef.current?.count ?? 0) > 1) {
         media.dataset.fading = "true";
@@ -390,7 +402,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
       cancelAnimationFrame(frame);
       video.removeEventListener("playing", monitor);
     };
-  }, [highlights.phase, wantsPlayback]);
+  }, [highlights.phase, wantsPlayback, updateProgress]);
 
   const switchClip = useCallback(async (index: number) => {
     const media = mediaRef.current;
@@ -733,6 +745,9 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
                     aria-label="KW Tekken highlight clip"
                     className="home-video"
                     muted={muted}
+                    onTimeUpdate={updateProgress}
+                    onSeeked={updateProgress}
+                    onPause={updateProgress}
                     onEnded={handleEnded}
                     onError={handleClipError}
                     onPlaying={() => {
@@ -811,13 +826,18 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
                     <button
                       aria-current={index === activeIndex ? "true" : undefined}
                       aria-label={`Highlight ${index + 1} of ${highlights.selection.length}${
-                        index === activeIndex ? ", playing" : ""
+                        index === activeIndex ? ", current" : ""
                       }`}
-                      className={index === activeIndex ? "home-bar on" : "home-bar"}
+                      className="home-bar"
+                      data-past={index < activeIndex || undefined}
                       key={clip.id}
                       onClick={() => jumpToClip(index)}
                       type="button"
-                    />
+                    >
+                      {index === activeIndex && (
+                        <span aria-hidden="true" className="home-bar-fill" data-clip-id={clip.id} ref={progressRef} />
+                      )}
+                    </button>
                   ))}
                 </div>
               </>

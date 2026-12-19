@@ -261,7 +261,8 @@ main.page-home .home-bar {
   border-radius: 3px;
   cursor: pointer;
   flex: 1 1 0;
-  height: 3px;
+  height: 4px;
+  position: relative;
   min-width: 0;
   padding: 0;
 }
@@ -270,8 +271,29 @@ main.page-home .home-bar:hover {
   background: rgba(255, 255, 255, 0.6);
 }
 
-main.page-home .home-bar.on {
+/* Expand the tap target without covering the playback controls. */
+main.page-home .home-bar::after {
+  content: "";
+  position: absolute;
+  inset: -10px 0;
+}
+
+main.page-home .home-bar[aria-current] {
+  background: rgba(255, 255, 255, 0.68);
+}
+
+main.page-home .home-bar[data-past],
+main.page-home .home-bar-fill {
   background: var(--red);
+}
+
+main.page-home .home-bar-fill {
+  display: block;
+  border-radius: inherit;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
 }
 
 main.page-home .home-motion-note {
