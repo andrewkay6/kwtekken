@@ -41,12 +41,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/kw-media"
-          gh release download kw-media-bb13-v1 --pattern kw-bb13-v1.tar.gz --dir "$RUNNER_TEMP"
-          echo "c20159785820662eadeea73720ca6e7846e0b8989980d3787561b1130730dad3  $RUNNER_TEMP/kw-bb13-v1.tar.gz" | sha256sum --check
-          tar -xzf "$RUNNER_TEMP/kw-bb13-v1.tar.gz" -C "$RUNNER_TEMP/kw-media"
+          gh release download kw-media-bb13-v2 --pattern kw-bb13-v2.tar.gz --dir "$RUNNER_TEMP"
+          echo "6fc03044e311b93c35330277d18ee4a21064d503b723a2052bd43b530057258d  $RUNNER_TEMP/kw-bb13-v2.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/kw-bb13-v2.tar.gz" -C "$RUNNER_TEMP/kw-media"
           node tools/kw/stage.mjs --media "$RUNNER_TEMP/kw-media" --dist dist --out "$RUNNER_TEMP/kw-candidates"
           mv dist "$RUNNER_TEMP/kw-base"
-          mv "$RUNNER_TEMP"/kw-candidates/bb13-v1-* dist
+          mv "$RUNNER_TEMP"/kw-candidates/bb13-v2-* dist
 
       - name: Configure Pages
         uses: actions/configure-pages@v6
