@@ -1,0 +1,876 @@
+/* KW home — December 18 Ringside fidelity pass.
+   Every rule is scoped under main.page-home so it beats the legacy global
+   home rules in src/styles.css (which this scope may not edit) by
+   specificity, not bundle order. The desktop layout reproduces
+   _sandbox_checks/desktop.css.txt (450/780 columns, 604px hero, 46px
+   player inset, 29px/14px control and segment rows); the phone layout
+   reproduces _sandbox_checks/compare.css.txt (edge-to-edge player flush
+   below the tabs, 20px gutters, caption under the player). Palette and
+   gutters come from the shell tokens: near-black canvas, offwhite text,
+   red accent, hairline dividers, 6vw gutters at 1440. */
+
+/* Hero — full-bleed band -------------------------------------------------- */
+/* Mobile-first base: a plain block so the player sits flush below the
+   header tabs. The gameplay backdrop is added only at desktop widths and
+   only from the already-fetched selected-clip poster (the --kw-backdrop
+   custom property Home.tsx sets); nothing extra is ever requested on a
+   phone. */
+
+main.page-home .home-hero {
+  display: block;
+  min-width: 0;
+  padding: 0;
+  position: relative;
+}
+
+main.page-home .home-brand {
+  display: none;
+}
+
+main.page-home .home-media {
+  display: grid;
+  min-width: 0;
+}
+
+main.page-home .home-title {
+  width: min(84%, 410px);
+  margin: 0 0 clamp(32px, 4.3vw, 68px);
+  transform: none;
+}
+
+main.page-home .home-title svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+main.page-home .home-title-kw {
+  color: var(--text);
+}
+
+main.page-home .home-title-tekken {
+  color: var(--red);
+}
+
+main.page-home .home-brand-actions {
+  align-items: center;
+  display: flex;
+  gap: clamp(10px, 1.6vw, 24px);
+  font-size: clamp(13px, 1.35vw, 16px);
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+main.page-home .home-brand-actions > a {
+  min-height: clamp(44px, 3.6vw, 52px);
+  gap: clamp(4px, 0.65vw, 10px);
+}
+
+main.page-home .home-watch-event {
+  padding: 0 clamp(10px, 1.6vw, 23px);
+}
+
+main.page-home .home-watch-event svg {
+  height: 1.25em;
+  width: 1.25em;
+}
+
+main.page-home .home-vods-link {
+  align-items: center;
+  color: var(--text);
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+}
+
+main.page-home .home-vods-link:hover,
+main.page-home .home-vods-link:focus-visible {
+  color: var(--red);
+}
+
+main.page-home .home-vods-link svg {
+  color: #bbb;
+  width: 1.1em;
+  height: 1.1em;
+}
+
+@media (min-width: 701px) and (max-width: 820px) {
+  main.page-home .home-watch-event svg {
+    display: none;
+  }
+}
+
+/* Player frame ------------------------------------------------------------- */
+
+main.page-home .home-motion {
+  aspect-ratio: 16 / 9;
+  background: #050507;
+  border-radius: 0;
+  overflow: hidden;
+  position: relative;
+  width: 100%;
+}
+
+main.page-home .home-video-link {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y pinch-zoom;
+}
+
+main.page-home .home-video-link:focus-visible {
+  outline-offset: -4px;
+}
+
+main.page-home .home-video {
+  background: #050507;
+  border: 0;
+  display: block;
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
+  position: absolute;
+  width: 100%;
+}
+
+/* Leave controls interactive throughout the transition. */
+@media (prefers-reduced-motion: no-preference) {
+  main.page-home .home-video {
+    transition: opacity 210ms ease-out;
+  }
+
+  main.page-home .home-media[data-fading] .home-video {
+    opacity: 0;
+    transition: opacity 160ms ease-in-out;
+  }
+}
+
+main.page-home .home-play-badge {
+  align-items: center;
+  background: #ed303a;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  height: clamp(56px, 5vw, 72px);
+  justify-content: center;
+  left: 50%;
+  padding: 0 0 0 4px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(56px, 5vw, 72px);
+  z-index: 2;
+}
+
+main.page-home .home-play-badge:hover,
+main.page-home .home-play-badge:focus-visible {
+  background: var(--red-strong-hover);
+}
+
+main.page-home .home-play-badge svg {
+  height: 45%;
+  width: 45%;
+}
+
+/* Only the pause and the sound circle stay visible, in the lower corners.
+   Previous/next live in the skip controls below: keyboard arrows, swipe
+   and these focus-revealed buttons carry them without adding chrome. */
+
+main.page-home .home-controls {
+  pointer-events: none;
+  bottom: 27px;
+  display: flex;
+  gap: 5px;
+  justify-content: space-between;
+  left: 15px;
+  position: absolute;
+  right: 15px;
+  z-index: 2;
+}
+
+main.page-home .home-control {
+  pointer-events: auto;
+  align-items: center;
+  background: rgba(10, 10, 10, 0.73);
+  border: 0;
+  border-radius: 50%;
+  color: var(--text);
+  display: inline-flex;
+  height: 32px;
+  justify-content: center;
+  padding: 0;
+  width: 32px;
+}
+
+main.page-home .home-control:hover,
+main.page-home .home-control:focus-visible {
+  background: rgba(9, 9, 11, 0.95);
+}
+
+main.page-home .home-control svg {
+  height: 20px;
+  width: 20px;
+}
+
+main.page-home .home-skip {
+  bottom: 27px;
+  clip-path: inset(50%);
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  pointer-events: none;
+  position: absolute;
+  width: 1px;
+  z-index: 3;
+}
+
+main.page-home .home-skip-prev {
+  left: 55px;
+}
+
+main.page-home .home-skip-next {
+  right: 55px;
+}
+
+main.page-home .home-skip:focus-visible {
+  clip-path: none;
+  height: 32px;
+  opacity: 1;
+  overflow: visible;
+  pointer-events: auto;
+  width: 32px;
+}
+
+/* Thin interactive progress segments — one per selected clip, in selection
+   order; the actual count, never a fixed four. */
+
+main.page-home .home-bars {
+  bottom: 12px;
+  display: flex;
+  gap: 5px;
+  left: 15px;
+  position: absolute;
+  right: 15px;
+  z-index: 2;
+}
+
+main.page-home .home-bar {
+  background: rgba(255, 255, 255, 0.38);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+  flex: 1 1 0;
+  height: 3px;
+  min-width: 0;
+  padding: 0;
+}
+
+main.page-home .home-bar:hover {
+  background: rgba(255, 255, 255, 0.6);
+}
+
+main.page-home .home-bar.on {
+  background: var(--red);
+}
+
+main.page-home .home-motion-note {
+  color: var(--muted);
+  display: grid;
+  font-size: 0.95rem;
+  inset: 0;
+  margin: 0;
+  place-items: center;
+  position: absolute;
+}
+
+main.page-home .home-fallback-frame {
+  border: 0;
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+
+main.page-home .home-frame-fallback {
+  height: 100%;
+  width: 100%;
+}
+
+/* Caption under the player: tags alone, italic red vs, event then round,
+   YouTube glyph plus the external arrow on the full-match link. */
+
+main.page-home .home-meta {
+  border-bottom: 1px solid var(--line);
+  display: block;
+  margin: 0 20px;
+  padding: 20px 0 25px;
+}
+
+/* The four captions share grid tracks. Hidden text still sizes both
+   rows at the current width without clipping names or shifting the link. */
+main.page-home .home-meta-copy {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+main.page-home .home-caption {
+  display: contents;
+}
+
+main.page-home .home-caption[aria-hidden="true"] {
+  visibility: hidden;
+}
+
+main.page-home .home-caption h3 {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+main.page-home .home-caption small {
+  grid-area: 2 / 1;
+}
+
+main.page-home .home-meta-copy h3 {
+  font-size: 29px;
+  line-height: 1.1;
+  margin: 0;
+}
+
+main.page-home .home-meta-copy i {
+  font-size: 0.78em;
+}
+
+main.page-home .home-vs {
+  color: var(--red);
+  font-style: italic;
+  font-weight: inherit;
+  margin: 0 4px;
+}
+
+main.page-home .home-meta-copy small {
+  color: var(--muted);
+  display: block;
+  font-size: 15px;
+  margin-top: 5px;
+}
+
+main.page-home .home-watch-link {
+  align-items: center;
+  color: #f3f3f6;
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: 700;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+main.page-home .home-watch-link:hover,
+main.page-home .home-watch-link:focus-visible {
+  color: var(--red);
+}
+
+main.page-home .home-youtube-glyph {
+  color: var(--red);
+  width: 22px;
+}
+
+main.page-home .home-watch-link svg:last-child {
+  color: #aaa;
+  width: 16px;
+}
+
+/* Lower band — next-up aside plus the desktop-only match list -------------- */
+
+main.page-home .home-lower {
+  display: block;
+  padding: 0 20px;
+}
+
+main.page-home .home-next {
+  border-right: 0;
+  min-width: 0;
+  padding: 25px 0 0;
+}
+
+main.page-home .home-next h2 {
+  font-size: 26px;
+  margin: 0;
+}
+
+main.page-home .home-next header {
+  padding: 0 0 18px;
+}
+
+main.page-home .home-album-header {
+  align-items: baseline;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+main.page-home .home-all-albums {
+  color: var(--red);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+main.page-home .home-all-albums svg { width: 17px; }
+
+main.page-home .home-all-albums:hover,
+main.page-home .home-all-albums:focus-visible {
+  color: var(--text);
+}
+
+main.page-home .home-date {
+  align-items: center;
+  display: flex;
+  gap: 18px;
+  margin: 20px 0 22px;
+}
+
+main.page-home .home-date-box {
+  background: #1d1d20;
+  border: 1px solid #424246;
+  border-radius: 7px;
+  color: #ff5960;
+  display: grid;
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  justify-items: center;
+  padding: 10px 14px 7px;
+  text-align: center;
+}
+
+main.page-home .home-date-box strong {
+  color: #fff;
+  display: flex;
+  font-size: 31px;
+  height: 33px;
+  justify-content: center;
+  line-height: 1.05;
+  margin: 0;
+}
+
+main.page-home .home-date-box span {
+  font-size: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+main.page-home .home-date-info {
+  min-width: 0;
+}
+
+main.page-home .home-date-info h3 {
+  font-size: 22px;
+  margin: 0 0 4px;
+}
+
+main.page-home .home-date-info small {
+  color: var(--muted);
+  display: block;
+  font-size: 15px;
+  margin-top: 4px;
+}
+
+main.page-home .home-next-note {
+  color: var(--soft);
+  margin: 12px 0 0;
+}
+
+main.page-home .home-panel-action {
+  font-size: 16px;
+  margin-top: 18px;
+  width: 100%;
+}
+
+/* Between events: the newest album as a real full-width cover card —
+   gradient, title/count and chevron — instead of a text button. */
+
+main.page-home .home-album-card {
+  background: var(--panel);
+  border-radius: 7px;
+  display: block;
+  overflow: hidden;
+  position: relative;
+}
+
+main.page-home .home-album-card img {
+  aspect-ratio: 16 / 9;
+  display: block;
+  height: auto;
+  object-fit: cover;
+  object-position: 50% 35%;
+  width: 100%;
+}
+
+main.page-home .home-album-card::after {
+  background: linear-gradient(transparent 32%, rgba(8, 8, 10, 0.9));
+  content: "";
+  inset: 0;
+  position: absolute;
+}
+
+main.page-home .home-album-card:hover img,
+main.page-home .home-album-card:focus-visible img {
+  filter: brightness(1.08);
+}
+
+main.page-home .home-album-label {
+  bottom: 14px;
+  left: 18px;
+  position: absolute;
+  right: 52px;
+  z-index: 1;
+}
+
+main.page-home .home-album-title {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+main.page-home .home-album-count {
+  color: #ddd;
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+main.page-home .home-album-chevron {
+  bottom: 18px;
+  color: #ccc;
+  position: absolute;
+  right: 16px;
+  z-index: 1;
+}
+
+main.page-home .home-album-chevron svg {
+  width: 20px;
+}
+
+/* More matches: desktop only; the phone layout never duplicates the list. */
+
+main.page-home .home-matches {
+  display: none;
+  min-width: 0;
+}
+
+main.page-home .home-matches-header {
+  align-items: baseline;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  padding: 0 0 20px;
+}
+
+main.page-home .home-matches-heading {
+  font-size: 34px;
+  margin: 0;
+}
+
+main.page-home .home-all-matches {
+  align-items: center;
+  color: var(--red);
+  display: inline-flex;
+  font-size: 15px;
+  font-weight: 700;
+  gap: 8px;
+}
+
+main.page-home .home-all-matches:hover,
+main.page-home .home-all-matches:focus-visible {
+  color: var(--text);
+}
+
+main.page-home .home-all-matches svg {
+  color: currentColor;
+  width: 16px;
+}
+
+main.page-home .home-match-grid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The legacy global rules turn .home-match-card into a 16:10 overlay box
+   and absolutely position .home-match-info; the Ringside layout is a 16:9
+   thumb with the players and round BELOW, so both are reset here. */
+
+main.page-home .home-match-card {
+  aspect-ratio: auto;
+  background: none;
+  color: inherit;
+  display: block;
+  min-width: 0;
+  overflow: visible;
+  position: static;
+}
+
+main.page-home .home-match-card::after {
+  content: none;
+}
+
+main.page-home .home-match-figure {
+  aspect-ratio: 16 / 9;
+  border-radius: 7px;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+main.page-home .home-match-figure img {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 35%;
+  position: absolute;
+  width: 100%;
+}
+
+main.page-home .home-match-card:hover img,
+main.page-home .home-match-card:focus-visible img {
+  filter: brightness(1.1);
+}
+
+main.page-home .home-match-play {
+  align-items: center;
+  background: #09090bce;
+  border-radius: 4px;
+  display: flex;
+  height: 28px;
+  justify-content: center;
+  left: 10px;
+  position: absolute;
+  width: 32px;
+  z-index: 1;
+  bottom: 10px;
+}
+
+main.page-home .home-match-play svg {
+  height: 15px;
+  width: 15px;
+}
+
+/* Players and round sit BELOW the thumb, not over it. */
+
+main.page-home .home-match-info {
+  margin-top: 14px;
+  position: static;
+}
+
+main.page-home .home-match-info h3 {
+  font-size: 22px;
+  margin: 0 0 2px;
+}
+
+main.page-home .home-match-info small {
+  color: var(--muted);
+  display: block;
+  font-size: 15px;
+}
+
+/* Desktop — the December 18 Ringside hero ---------------------------------- */
+/* 450/780 columns over a near-black canvas; the selected clip's poster is
+   the still gameplay backdrop, fading to black across the left under the
+   brand. At 1440 the gutters are 6vw (the shell --pad token resolves to
+   exactly that) and the hero stands about 604 tall with the player inset
+   46 from the top. */
+
+@media (min-width: 701px) {
+  main.page-home .home-hero {
+    align-items: center;
+    background:
+      linear-gradient(90deg, #100e14b5, #100d14bb 30%, #0b0b0efc 51%),
+      linear-gradient(transparent 60%, #0e0e11),
+      var(--kw-backdrop, none) left center / 1510px auto no-repeat,
+      #0b0b0e;
+    display: grid;
+    gap: clamp(20px, 2.4vw, 36px);
+    grid-template-columns: minmax(0, 450fr) minmax(0, 780fr);
+    min-height: 604px;
+    padding: 0 var(--pad);
+  }
+
+  main.page-home .home-brand {
+    align-self: center;
+    display: block;
+  }
+
+  main.page-home .home-media {
+    align-self: start;
+    margin-top: 46px;
+  }
+
+  main.page-home .home-motion {
+    border-radius: 7px;
+  }
+
+  main.page-home .home-controls {
+    bottom: 29px;
+    gap: 8px;
+    left: 18px;
+    right: 18px;
+  }
+
+  main.page-home .home-control {
+    height: 38px;
+    width: 38px;
+  }
+
+  main.page-home .home-skip {
+    bottom: 29px;
+  }
+
+  main.page-home .home-skip-prev {
+    left: 64px;
+  }
+
+  main.page-home .home-skip-next {
+    right: 64px;
+  }
+
+  main.page-home .home-skip:focus-visible {
+    height: 38px;
+    width: 38px;
+  }
+
+  main.page-home .home-bars {
+    bottom: 14px;
+    gap: 6px;
+    left: 18px;
+    right: 18px;
+  }
+
+  main.page-home .home-bar {
+    height: 4px;
+  }
+
+  main.page-home .home-meta {
+    align-items: flex-end;
+    border-bottom: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    justify-content: space-between;
+    margin: 16px 0 0;
+    padding: 0;
+  }
+
+  main.page-home .home-meta-copy h3 {
+    font-size: 29px;
+  }
+
+  main.page-home .home-meta-copy i {
+    font-size: 0.8em;
+  }
+
+  main.page-home .home-meta-copy small {
+    font-size: 15px;
+    margin-top: 4px;
+  }
+
+  main.page-home .home-watch-link {
+    color: var(--text);
+    font-size: 16px;
+    margin-top: 0;
+  }
+
+  main.page-home .home-youtube-glyph {
+    width: 20px;
+  }
+
+  main.page-home .home-watch-link svg:last-child {
+    color: #bbb;
+    width: 17px;
+  }
+
+  main.page-home .home-lower {
+    align-items: start;
+    display: grid;
+    gap: clamp(20px, 2.4vw, 36px);
+    grid-template-columns: minmax(0, 450fr) minmax(0, 780fr);
+    padding: 32px var(--pad) 0;
+  }
+
+  main.page-home .home-next {
+    border-right: 1px solid var(--line);
+    padding: 0 36px 0 0;
+  }
+
+  main.page-home .home-next h2 {
+    font-size: 34px;
+  }
+
+  main.page-home .home-next header {
+    padding: 0 0 20px;
+  }
+
+  main.page-home .home-date {
+    gap: 22px;
+    margin: 27px 0;
+  }
+
+  main.page-home .home-date-box {
+    background: #1c1c1f;
+    border-color: #414147;
+    color: var(--red);
+    font-size: 18px;
+    padding: 14px 20px 9px;
+  }
+
+  main.page-home .home-date-box strong {
+    font-size: 40px;
+    height: auto;
+  }
+
+  main.page-home .home-date-info h3 {
+    font-size: 25px;
+  }
+
+  main.page-home .home-date-info small {
+    margin-top: 8px;
+  }
+
+  main.page-home .home-panel-action {
+    margin-top: 20px;
+  }
+
+  main.page-home .home-matches {
+    display: block;
+  }
+}
+
+/* Wide desktop — the exact 450/780 tracks from the design, pushed apart
+   by the 6vw gutters. */
+
+@media (min-width: 1440px) {
+  main.page-home .home-hero,
+  main.page-home .home-lower {
+    gap: 0;
+    grid-template-columns: 450px 780px;
+    justify-content: space-between;
+  }
+}
+
+/* Phone-only refinements: the subtle bottom shade under the edge-to-edge
+   player controls (compare.css .motion:after). */
+
+@media (max-width: 700px) {
+  main.page-home .home-motion::after {
+    background: linear-gradient(transparent 63%, rgba(4, 4, 5, 0.5));
+    content: "";
+    inset: 0;
+    pointer-events: none;
+    position: absolute;
+  }
+}

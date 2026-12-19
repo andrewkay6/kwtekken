@@ -1,0 +1,651 @@
+/* KW Tekken events page — between-events split (next local + past events),
+   the upcoming featured block and the event detail (summary header, featured
+   match, Matches list, verified extras). Follows the original design's
+   .events/.split/.summary/.track/.row proportions; shell tokens come from
+   src/styles.css (:root). Fluid from 320px to wide desktops: 6vw gutters
+   scale with the viewport and collapse to 20px on mobile. */
+
+.events-page {
+  padding: 0 var(--pad) 72px;
+  width: 100%;
+}
+
+/* List layout: feature/info left, past events right (.events 1.38fr 1fr). */
+
+.events-grid {
+  align-items: start;
+  display: grid;
+  gap: 5vw;
+  grid-template-columns: 1.38fr 1fr;
+  margin-top: 54px;
+}
+
+.events-primary {
+  min-width: 0;
+}
+
+/* Figures ---------------------------------------------------------------- */
+
+.events-figure {
+  background: var(--panel);
+  border-radius: 7px;
+  height: 352px;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.events-figure:not(.events-group)::after {
+  background: linear-gradient(transparent 35%, #08080aea);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.events-figure-image {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 35%;
+  position: absolute;
+  width: 100%;
+}
+
+.events-figure h2 {
+  bottom: 24px;
+  font-size: clamp(1.75rem, 1.05rem + 2.1vw, 2.6rem);
+  left: 28px;
+  margin: 0;
+  max-width: none;
+  overflow-wrap: anywhere;
+  position: absolute;
+  right: 28px;
+  width: auto;
+  z-index: 1;
+}
+
+/* Info column under the figure -------------------------------------------- */
+
+.events-info {
+  margin-top: 22px;
+  min-width: 0;
+}
+
+.events-info p {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  margin: 0;
+  min-height: 42px;
+}
+
+.events-info p svg {
+  color: #aaaab3;
+  flex: 0 0 auto;
+  height: 20px;
+  width: 20px;
+}
+
+.events-info small {
+  color: var(--muted);
+  display: block;
+  margin-top: 6px;
+}
+
+.events-info .button {
+  margin-top: 20px;
+}
+
+.events-next-title {
+  margin: 0 0 10px;
+  font-size: clamp(1.75rem, 1.05rem + 2.1vw, 2.6rem);
+}
+
+/* Past events rows (.row: date, name, chevron) ----------------------------- */
+
+.events-archive {
+  min-width: 0;
+}
+
+.events-archive h2 {
+  font-size: clamp(1.55rem, 1.1rem + 1.9vw, 2.6rem);
+  margin: 0 0 22px;
+}
+
+.events-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.events-row {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  font-size: 18px;
+  gap: 18px;
+  min-height: 74px;
+  transition: background 160ms ease;
+}
+
+.events-row-date {
+  color: #b8b8bf;
+  flex: 0 0 auto;
+  font: 16px var(--font-body);
+  white-space: nowrap;
+}
+
+.events-row-name {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.events-row svg {
+  color: #aaaab3;
+  flex: 0 0 auto;
+  margin-left: auto;
+  transition: color 160ms ease;
+  width: 20px;
+}
+
+.events-row:hover,
+.events-row:focus-visible {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.events-row:hover svg,
+.events-row:focus-visible svg {
+  color: var(--red);
+}
+
+/* Event detail ------------------------------------------------------------- */
+
+.events-back {
+  align-items: center;
+  color: #ccc;
+  display: inline-flex;
+  font-weight: 700;
+  gap: 8px;
+  margin-top: 30px;
+  transition: color 160ms ease;
+}
+
+.events-back:hover,
+.events-back:focus-visible {
+  color: var(--text);
+}
+
+.events-back svg {
+  height: 18px;
+  width: 18px;
+}
+
+/* Summary header (.summary): title, date below, action right. */
+
+.events-summary {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  padding: 30px 0 34px;
+}
+
+.events-summary h1 {
+  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.events-title-number {
+  color: var(--red);
+  font-style: italic;
+}
+
+.events-summary small {
+  color: var(--muted);
+  display: block;
+  font: 16px var(--font-body);
+  margin-top: 6px;
+  order: 3;
+  width: 100%;
+}
+
+.events-summary-action {
+  margin-left: auto;
+  order: 2;
+}
+
+/* Detail body (.split 1.7fr 1fr): featured match left, Matches right. */
+
+.events-split {
+  align-items: start;
+  display: grid;
+  gap: 4vw;
+  grid-template-columns: 1.7fr 1fr;
+  margin: 38px 0;
+}
+
+.events-featured {
+  min-width: 0;
+}
+
+.events-featured-figure {
+  aspect-ratio: 16 / 9;
+  background: var(--bg-deep);
+  border-radius: 7px;
+  margin: 0;
+  overflow: hidden;
+  position: relative;
+}
+
+.events-poster {
+  height: 100%;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 30%;
+  position: absolute;
+  width: 100%;
+}
+
+.events-poster-fallback {
+  background: linear-gradient(160deg, #17171b 0%, #0b0b0e 58%, #08080a 100%);
+  inset: 0;
+  position: absolute;
+}
+
+/* Centred play badge (.player em): a timestamped YouTube link, never an
+   embed and never a media request. */
+
+.events-play {
+  align-items: center;
+  background: #ed303a;
+  border-radius: 50%;
+  color: #fff;
+  display: inline-flex;
+  height: 72px;
+  justify-content: center;
+  left: 50%;
+  padding: 0 0 0 5px;
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition: background 160ms ease;
+  width: 72px;
+  z-index: 2;
+}
+
+.events-play:hover,
+.events-play:focus-visible {
+  background: var(--red-strong-hover);
+}
+
+.events-play svg {
+  height: 45%;
+  width: 45%;
+}
+
+/* Frame badges (.player code/em): event name left, round right. */
+
+.events-featured-event,
+.events-featured-round {
+  background: #09090bd9;
+  border-radius: 4px;
+  bottom: 12px;
+  font: 700 14px var(--font-body);
+  max-width: calc(100% - 172px);
+  overflow: hidden;
+  padding: 5px 8px;
+  position: absolute;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  z-index: 1;
+}
+
+.events-featured-event {
+  left: 12px;
+}
+
+.events-featured-round {
+  max-width: 150px;
+  right: 12px;
+}
+
+.events-featured-caption {
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.events-featured-caption h3 {
+  font-size: clamp(1.35rem, 1.05rem + 1.2vw, 1.875rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.events-featured-caption h3 i {
+  color: var(--red);
+  font-size: 0.78em;
+  font-style: italic;
+  margin: 0 3px;
+}
+
+.events-vs {
+  color: var(--red);
+  font-weight: 700;
+  font-style: italic;
+}
+
+/* A short list beside the featured match expands to the full event. */
+.events-match-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.events-match-heading button,
+.events-album-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: transparent;
+  border: 0;
+  color: var(--red);
+  font: bold 15px var(--font-body);
+  cursor: pointer;
+  padding: 10px 0;
+}
+
+.events-match-heading button svg,
+.events-album-link svg {
+  width: 16px;
+}
+
+.events-match-heading button[aria-expanded="true"] svg {
+  transform: rotate(-90deg);
+}
+
+.events-album-link {
+  margin-top: 16px;
+}
+
+
+.events-matches {
+  min-width: 0;
+}
+
+.events-matches h2 {
+  font-size: clamp(1.55rem, 1.15rem + 1.7vw, 2rem);
+  margin: 0 0 12px;
+}
+
+.events-tracks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.events-track {
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  font-size: 18px;
+  gap: 2px 12px;
+  min-height: 74px;
+  transition: background 160ms ease;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: center;
+}
+
+.events-track-names {
+  font-weight: 700;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.events-track small {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  grid-column: 1;
+}
+
+.events-track svg {
+  color: #aaaab3;
+  flex: 0 0 auto;
+  margin-left: auto;
+  transition: color 160ms ease;
+  width: 20px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+a.events-track:hover,
+a.events-track:focus-visible {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+a.events-track:hover svg,
+a.events-track:focus-visible svg {
+  color: var(--red);
+}
+
+/* Detail extras: verified VOD fallback, photos, empty state. */
+
+.events-detail-section {
+  border-top: 1px solid var(--line);
+  margin-top: 34px;
+  padding-top: 24px;
+}
+
+.events-detail-section h2 {
+  font-size: clamp(1.4rem, 1.1rem + 1.4vw, 1.75rem);
+  margin: 0 0 14px;
+}
+
+.events-detail-photos {
+  margin-top: 4px;
+}
+
+.events-detail-empty {
+  color: var(--soft);
+  margin-top: 26px;
+  max-width: 40rem;
+}
+
+.events-missing {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+  margin-top: 30px;
+  max-width: 640px;
+  padding: 28px;
+}
+
+.events-missing h1 {
+  font-size: clamp(1.7rem, 1.2rem + 1.6vw, 2.2rem);
+  margin: 0;
+}
+
+.events-missing p {
+  color: var(--soft);
+  margin: 0;
+}
+
+.events-missing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+/* Mobile: stack the splits, edge-to-edge figure, 20px gutters (.events
+   becomes a block at 700px exactly as the original design). */
+
+@media (max-width: 700px) {
+  .events-page {
+    padding: 0 0 56px;
+  }
+
+  .events-detail {
+    padding: 0 20px 56px;
+  }
+
+  .events-grid {
+    display: block;
+    margin-top: 0;
+  }
+
+  .events-figure {
+    border-radius: 0;
+    height: 211px;
+  }
+
+  .events-figure h2 {
+    bottom: 16px;
+    font-size: 2rem;
+    left: 20px;
+    right: 20px;
+  }
+
+  .events-info {
+    margin: 18px 20px 0;
+  }
+
+  .events-info p {
+    font-size: 15px;
+    gap: 10px;
+    min-height: 39px;
+  }
+
+  .events-info .button {
+    font-size: 15px;
+    width: 100%;
+  }
+
+  .events-archive {
+    border-top: 1px solid var(--line);
+    margin: 30px 20px 0;
+    padding-top: 23px;
+  }
+
+  .events-archive h2 {
+    font-size: 1.55rem;
+    margin-bottom: 6px;
+  }
+
+  .events-row {
+    font-size: 16px;
+    gap: 10px;
+    min-height: 59px;
+  }
+
+  .events-row-date {
+    font-size: 14px;
+  }
+
+  .events-row svg {
+    width: 17px;
+  }
+
+  .events-back {
+    font-size: 14px;
+    gap: 5px;
+    margin-top: 20px;
+  }
+
+  .events-summary {
+    border-bottom: 0;
+    padding: 21px 0 24px;
+  }
+
+  .events-summary h1 {
+    font-size: 2rem;
+  }
+
+  .events-summary small {
+    font-size: 14px;
+    order: 2;
+  }
+
+  .events-summary-action {
+    margin: 20px 0 0;
+    order: 3;
+    width: 100%;
+  }
+
+  .events-split {
+    display: block;
+    margin: 0;
+  }
+
+  .events-featured-figure {
+    border-radius: 6px;
+  }
+
+  .events-featured-caption {
+    margin: 14px 0 0;
+  }
+
+  .events-featured-caption h3 {
+    font-size: 1.5rem;
+  }
+
+  .events-play {
+    height: 56px;
+    width: 56px;
+  }
+
+  .events-featured-event,
+  .events-featured-round {
+    bottom: 8px;
+    font-size: 12px;
+  }
+
+  .events-featured-event {
+    left: 8px;
+    max-width: calc(100% - 140px);
+  }
+
+  .events-featured-round {
+    max-width: 128px;
+    right: 8px;
+  }
+
+  .events-matches {
+    margin-top: 26px;
+  }
+
+  .events-matches h2 {
+    font-size: 1.55rem;
+  }
+
+  .events-track {
+    font-size: 15px;
+    gap: 4px 12px;
+    min-height: 64px;
+  }
+
+  .events-track small {
+    font-size: 13px;
+  }
+
+  .events-track svg {
+    width: 17px;
+  }
+
+  .events-detail-section {
+    margin-top: 26px;
+    padding-top: 20px;
+  }
+
+  .events-detail-section h2 {
+    font-size: 1.55rem;
+  }
+}

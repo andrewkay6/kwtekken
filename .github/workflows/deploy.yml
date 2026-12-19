@@ -36,6 +36,18 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Stage verified BB13 highlights
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kw-media"
+          gh release download kw-media-bb13-v1 --pattern kw-bb13-v1.tar.gz --dir "$RUNNER_TEMP"
+          echo "c20159785820662eadeea73720ca6e7846e0b8989980d3787561b1130730dad3  $RUNNER_TEMP/kw-bb13-v1.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/kw-bb13-v1.tar.gz" -C "$RUNNER_TEMP/kw-media"
+          node tools/kw/stage.mjs --media "$RUNNER_TEMP/kw-media" --dist dist --out "$RUNNER_TEMP/kw-candidates"
+          mv dist "$RUNNER_TEMP/kw-base"
+          mv "$RUNNER_TEMP"/kw-candidates/bb13-v1-* dist
+
       - name: Configure Pages
         uses: actions/configure-pages@v6
 

@@ -1,0 +1,434 @@
+/* KW Tekken photo galleries — Event Photos album mosaic and fullscreen
+   viewer. Near-black canvas, red accent, compact slanted display headings,
+   full-bleed rounded cards with the title/count/chevron riding on the image
+   over a readable lower gradient. Fluid from 320px to wide desktop: row
+   heights are pinned to the design reference widths (320px top row / ~245px
+   rows at 1440; 201px / 164px at 390) and scale with the viewport in
+   between instead of snapping between fixed sizes. Page chrome is
+   self-contained here; token fallbacks mirror src/styles.css so the page
+   stays coherent when rendered standalone. */
+
+/* Page container: 6vw gutters on desktop, 20px on phones, no width cap —
+   the mosaic runs edge to edge between the gutters. */
+.photos-layout {
+  margin: 0 auto;
+  padding: 48px var(--pad, clamp(20px, 6vw, 120px)) 72px;
+  width: 100%;
+}
+
+/* Heading: "Event Photos" with the red accent, totals alongside ---------- */
+
+.photos-heading {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin-bottom: 22px;
+  justify-content: space-between;
+}
+
+.photos-title {
+  font-size: clamp(1.5rem, 6.6vw, 2.6rem);
+  margin: 0;
+}
+
+.photos-title-accent {
+  color: var(--red, #ff474f);
+}
+
+.photos-totals {
+  color: var(--muted, #b6b6be);
+  font-size: clamp(0.8rem, 3.4vw, 1rem);
+  margin: 0;
+}
+
+/* Album mosaic -------------------------------------------------------------
+   Three columns with 22px gaps. The first card spans two columns and the
+   first two cards form the taller top row; the final card's span comes from
+   mosaicSpans() and only widens when that exactly fills the last row. */
+
+.album-grid {
+  /* 22.22vw is 320px at 1440; 17.01vw is ~245px at 1440. */
+  --album-hero: clamp(260px, 22.22vw, 340px);
+  --album-row: clamp(200px, 17.01vw, 260px);
+  display: grid;
+  gap: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.album-card {
+  background: var(--bg-deep, #09090b);
+  border-radius: 7px;
+  height: var(--album-row);
+  overflow: hidden;
+  position: relative;
+  scroll-margin-top: 20px;
+}
+
+/* The first two cards own the taller top row. */
+.album-grid > .album-card:nth-child(-n + 2) {
+  height: var(--album-hero);
+}
+
+.album-card--span-2 {
+  grid-column: span 2;
+}
+
+.album-card--span-3 {
+  grid-column: span 3;
+}
+
+.album-card--targeted {
+  outline: 2px solid var(--red, #ff474f);
+  outline-offset: 2px;
+}
+
+/* Readable lower gradient over the photo. */
+.album-card::after {
+  background: linear-gradient(transparent 35%, #08080aeb);
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.album-open {
+  background: none;
+  border: 0;
+  color: inherit;
+  display: block;
+  height: 100%;
+  padding: 0;
+  text-align: inherit;
+  width: 100%;
+}
+
+.album-open:focus-visible {
+  outline: 3px solid var(--red, #ff474f);
+  outline-offset: -3px;
+}
+
+.album-cover {
+  display: block;
+  height: 100%;
+  object-fit: cover;
+  transition:
+    filter 180ms ease,
+    transform 220ms ease;
+  width: 100%;
+}
+
+/* The hero crop sits high, as in the design. */
+.album-card:first-child .album-cover {
+  object-position: 50% 33%;
+}
+
+.album-card:hover .album-cover,
+.album-card:focus-within .album-cover {
+  filter: saturate(1.08) contrast(1.03);
+  transform: scale(1.02);
+}
+
+/* Title + count + chevron ride on the image; no text panel below. */
+.album-overlay {
+  align-items: flex-end;
+  display: flex;
+  gap: 12px;
+  inset: auto 20px 24px 28px;
+  justify-content: space-between;
+  position: absolute;
+  z-index: 1;
+}
+
+.album-overlay-copy {
+  display: grid;
+  min-width: 0;
+}
+
+.album-title {
+  /* 1.74vw is 25px at 1440. */
+  color: var(--text, #faf9f6);
+  font-size: clamp(1.2rem, 1.74vw, 1.6rem);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.album-count {
+  /* 1.11vw is 16px at 1440. */
+  color: #ddd;
+  font-size: clamp(0.85rem, 1.11vw, 1rem);
+  margin-top: 6px;
+}
+
+.album-chevron {
+  color: #ccc;
+  flex: 0 0 auto;
+  height: 1.25rem;
+  width: 1.25rem;
+}
+
+/* An album without photos yet keeps the card, the title and a plain note. */
+.album-empty {
+  display: block;
+  height: 100%;
+}
+
+.photos-empty {
+  color: var(--muted, #b6b6be);
+  max-width: 38rem;
+}
+
+/* Fullscreen viewer -------------------------------------------------------- */
+
+.photo-viewer {
+  background: #08080a;
+  display: grid;
+  gap: clamp(8px, 1.6vh, 18px);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  inset: 0;
+  padding: clamp(12px, 2.5vh, 28px) clamp(20px, 4vw, 96px);
+  position: fixed;
+  z-index: 40;
+}
+
+.photo-viewer:focus {
+  outline: none;
+}
+
+.viewer-bar {
+  align-items: center;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+}
+
+.viewer-title {
+  /* 22px on desktop, 19px floor for phones, as in the design. */
+  font-size: clamp(1.19rem, 2.4vw, 1.375rem);
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.viewer-counter {
+  color: #ccc;
+  flex: 0 0 auto;
+  font-size: 15px;
+  margin-left: auto;
+  /* 30px before the close control, as in the design's .viewer span. */
+  margin-right: 30px;
+}
+
+.photo-viewer-close {
+  align-items: center;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--line, #323236);
+  border-radius: 6px;
+  color: var(--text, #faf9f6);
+  display: inline-grid;
+  flex: 0 0 auto;
+  height: 2.9rem;
+  justify-content: center;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+  width: 2.9rem;
+}
+
+.photo-viewer-close svg {
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+.photo-viewer-close:hover,
+.photo-viewer-close:focus-visible {
+  background: rgba(231, 47, 57, 0.22);
+  border-color: var(--red, #ff474f);
+}
+
+.viewer-stage {
+  display: grid;
+  min-height: 0;
+  place-items: center;
+  position: relative;
+  touch-action: pan-y;
+}
+
+.viewer-image {
+  display: block;
+  height: auto;
+  max-height: calc(100svh - clamp(12rem, 26svh, 18rem));
+  max-width: min(82vw, 86rem);
+  object-fit: contain;
+  width: auto;
+}
+
+.viewer-nav {
+  align-items: center;
+  appearance: none;
+  background: #09090bc9;
+  border: 1px solid var(--line, #323236);
+  border-radius: 50%;
+  color: var(--text, #faf9f6);
+  display: inline-grid;
+  height: 2.7rem;
+  justify-content: center;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  transition:
+    background 160ms ease,
+    border-color 160ms ease;
+  width: 2.7rem;
+  z-index: 2;
+}
+
+.viewer-nav svg {
+  height: 1.3rem;
+  width: 1.3rem;
+}
+
+.viewer-nav:hover,
+.viewer-nav:focus-visible {
+  background: rgba(231, 47, 57, 0.35);
+  border-color: var(--red, #ff474f);
+}
+
+.viewer-nav--prev {
+  left: clamp(2px, 1vw, 14px);
+}
+
+.viewer-nav--next {
+  right: clamp(2px, 1vw, 14px);
+}
+
+.viewer-caption {
+  color: var(--soft, #c9c9ce);
+  font-size: 15px;
+  margin: 0;
+  min-height: 1.4em;
+  text-align: center;
+}
+
+.viewer-credit {
+  color: var(--muted, #b6b6be);
+  margin-left: 10px;
+}
+
+.viewer-thumbs {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: thin;
+}
+
+.viewer-thumb {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-radius: 4px;
+  flex: 0 0 auto;
+  opacity: 0.52;
+  padding: 0;
+  transition: opacity 160ms ease;
+}
+
+.viewer-thumb img {
+  border-radius: 4px;
+  display: block;
+  height: 60px;
+  object-fit: cover;
+  width: 88px;
+}
+
+.viewer-thumb:hover,
+.viewer-thumb:focus-visible,
+.viewer-thumb--active {
+  opacity: 1;
+}
+
+.viewer-thumb--active {
+  outline: 2px solid var(--red, #ff474f);
+  outline-offset: 1px;
+}
+
+/* Phone: one column, 12px gaps, 20px gutters; the first card runs 201px and
+   the rest 164px at 390 (51.54vw / 42.05vw), scaling down to 320px and
+   capped below the 700px breakpoint. Mosaic spans collapse to a single
+   column. ------------------------------------------------------------------ */
+
+@media (max-width: 700px) {
+  .photos-layout {
+    padding: 36px 20px 56px;
+  }
+
+  .album-grid {
+    --album-hero: clamp(160px, 51.54vw, 201px);
+    --album-row: clamp(132px, 42.05vw, 164px);
+    gap: 12px;
+    grid-template-columns: 1fr;
+  }
+
+  /* The design resets its desktop two-tall pairing here: only the lead card
+     keeps the hero height, every other card returns to the row height. */
+  .album-grid > .album-card:nth-child(n + 2) {
+    height: var(--album-row);
+  }
+
+  .album-card--span-2,
+  .album-card--span-3 {
+    grid-column: auto;
+  }
+
+  .album-overlay {
+    inset: auto 20px 16px 16px;
+  }
+
+  /* 5.4vw is 21px at 390. */
+  .album-title {
+    font-size: clamp(1.1rem, 5.4vw, 1.35rem);
+  }
+
+  .album-count {
+    font-size: 0.875rem;
+    margin-top: 5px;
+  }
+
+  .album-chevron {
+    height: 1.125rem;
+    width: 1.125rem;
+  }
+
+  .photo-viewer {
+    padding: 16px 18px 28px;
+  }
+
+  .viewer-nav {
+    height: 2.3rem;
+    width: 2.3rem;
+  }
+
+  .viewer-counter {
+    font-size: 14px;
+  }
+
+  .viewer-image {
+    max-width: 100%;
+  }
+
+  .viewer-thumbs {
+    gap: 4px;
+  }
+
+  .viewer-thumb img {
+    height: 42px;
+    width: 42px;
+  }
+}

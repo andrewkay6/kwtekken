@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "basement-brawl-13-caf-edition",
+      "name": "Basement Brawl #13 (CAFÉ EDITION)",
+      "date": "2026-12-17",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-13-caf-edition/details",
+      "vodPlaylistId": "PLWwmMhvs6zlo",
+      "photoSection": "basement-brawl-13"
+    },
+    {
+      "id": "basement-brawl-12",
+      "name": "Basement Brawl 12",
+      "date": "2026-12-03",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-12-caf-edition/details",
+      "vodPlaylistId": "PLHp_VskDIbds",
+      "photoSection": "basement-brawl-12"
+    },
+    {
+      "id": "basement-brawl-11-caf-edition",
+      "name": "Basement Brawl #11",
+      "date": "2026-11-19",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-11-caf-edition/details",
+      "vodPlaylistId": "PLaJauTVXmu8c",
+      "photoSection": "basement-brawl-11"
+    },
+    {
+      "id": "basement-brawl-10-caf-edition",
+      "name": "Basement Brawl #10",
+      "date": "2026-11-05",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-10-caf-edition/details",
+      "vodPlaylistId": "PLfQlU0eIw6DQ",
+      "photoSection": "basement-brawl-10"
+    },
+    {
+      "id": "basement-brawl-9-caf-edition-pre-pre-clash-clash",
+      "name": "Basement Brawl #9",
+      "date": "2026-10-22",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-9-caf-edition-pre-pre-clash-clash/details",
+      "vodPlaylistId": null,
+      "photoSection": "basement-brawl-9"
+    },
+    {
+      "id": "basement-brawl-8-caf-edition",
+      "name": "Basement Brawl #8",
+      "date": "2026-10-01",
+      "sourceUrl": "https://www.start.gg/tournament/basement-brawl-8-caf-edition/details",
+      "vodPlaylistId": null,
+      "photoSection": "basement-brawl-8"
+    },
+    {
+      "id": "basement-brawl-7",
+      "name": "Basement Brawl #7",
+      "date": "2026-09-17",
+      "sourceUrl": null,
+      "vodPlaylistId": null,
+      "photoSection": "basement-brawl-7"
+    }
+  ]
+}

@@ -146,9 +146,14 @@ network access — every API interaction runs against fake `fetch` implementatio
 ## Deployment
 
 `.github/workflows/deploy.yml` runs `npm ci`, `npm run build` and deploys `dist`
-to GitHub Pages on pushes to `main`, or from a manual **Run workflow**. It builds
-from the checked-in JSON only, and contains no updaters, no schedule and no
-secrets. The custom domain is configured by `public/CNAME`.
+to GitHub Pages on pushes to `main`, or from a manual **Run workflow**. The build
+uses the checked-in event and playlist data. It downloads the BB13 media archive
+from the `kw-media-bb13-v1` GitHub release with read-only repository access,
+checks its SHA-256 digest, and stages the validated clips and posters into
+`dist` before upload. A missing or invalid archive stops deployment.
+For a new collection, publish a new versioned archive and update the tag,
+filename, digest and candidate directory pattern together in the workflow.
+The custom domain is configured by `public/CNAME`.
 
 In the GitHub repo settings, enable Pages with GitHub Actions as the source, then
 point the `kwtekken.ca` DNS records at GitHub Pages.
