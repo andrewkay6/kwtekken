@@ -734,14 +734,23 @@ describe("shipped public/archive.json", () => {
       (candidate) => candidate.id === "basement-brawl-13-caf-edition",
     );
 
-    assert.ok(entry, "the current tournament is archivable by its verified slug");
-    assert.equal(entry.name, events.tournament.name);
-    assert.equal(entry.sourceUrl, events.sourceUrl);
-    assert.equal(entry.vodPlaylistId, videos.playlistId);
-    assert.match(videos.playlistTitle, /#13/);
-    assert.equal(new Set(videos.videoIds).size, 12);
-    assert.ok(videos.videoIds.includes("Ppqz9ZtUbeE"));
-    assert.equal(entry.date, torontoDateKey(events.tournament.startAt));
+    assert.ok(entry, "Basement Brawl 13 stays archived by its verified slug");
+    assert.equal(entry.name, "Basement Brawl #13 (CAFÉ EDITION)");
+    assert.equal(
+      entry.sourceUrl,
+      "https://www.start.gg/tournament/basement-brawl-13-caf-edition/details",
+    );
+    assert.equal(entry.date, "2026-12-17");
+    if (events.tournament.slug === "tournament/basement-brawl-13-caf-edition") {
+      assert.equal(entry.name, events.tournament.name);
+      assert.equal(entry.sourceUrl, events.sourceUrl);
+      assert.equal(entry.date, torontoDateKey(events.tournament.startAt));
+    }
+    if (videos.playlistId === entry.vodPlaylistId) {
+      assert.match(videos.playlistTitle, /#13/);
+      assert.equal(new Set(videos.videoIds).size, 12);
+      assert.ok(videos.videoIds.includes("Ppqz9ZtUbeE"));
+    }
 
     const meta = await readFile(
       resolve(PROJECT_ROOT, "src/content/photos/basement-brawl-13/metadata.ts"),

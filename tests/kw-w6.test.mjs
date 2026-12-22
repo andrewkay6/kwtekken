@@ -401,7 +401,7 @@ describe("event, album and YouTube navigation (real data)", () => {
     const sections = await getGallerySections();
     const photoSectionIds = sections.map((section) => section.id);
     const startAt = events.tournament.startAt;
-    const liveId = "basement-brawl-13-caf-edition";
+    const liveId = events.tournament.slug.replace(/^tournament\//, "");
 
     const upcoming = buildEventModel({
       feed: events,

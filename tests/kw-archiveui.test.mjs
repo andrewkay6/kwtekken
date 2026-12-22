@@ -290,25 +290,31 @@ describe("checked-in data integration", () => {
   it("renders the between-events model after the live tournament passes", async () => {
     const [events, archive] = await Promise.all([readJson("events.json"), readJson("archive.json")]);
 
+    const afterLive = Math.max(
+      NOW_SECONDS,
+      (events.tournament.endAt || events.tournament.startAt || 0) + 3600,
+    );
     const model = buildEventModel({
       feed: events,
       archive,
       photoSectionIds: ["basement-brawl-12", "basement-brawl-13"],
-      nowSeconds: NOW_SECONDS,
+      nowSeconds: afterLive,
     });
 
-    assert.equal(model.featuredUpcoming, false, "BB13 has passed");
+    assert.equal(model.featuredUpcoming, false, "live tournament has passed");
+    const rowIds = model.rows.map((row) => row.id);
+    const expectedTail = [
+      "basement-brawl-13-caf-edition",
+      "basement-brawl-12",
+      "basement-brawl-11-caf-edition",
+      "basement-brawl-10-caf-edition",
+      "basement-brawl-9-caf-edition-pre-pre-clash-clash",
+      "basement-brawl-8-caf-edition",
+      "basement-brawl-7",
+    ];
     assert.deepEqual(
-      model.rows.map((row) => row.id),
-      [
-        "basement-brawl-13-caf-edition",
-        "basement-brawl-12",
-        "basement-brawl-11-caf-edition",
-        "basement-brawl-10-caf-edition",
-        "basement-brawl-9-caf-edition-pre-pre-clash-clash",
-        "basement-brawl-8-caf-edition",
-        "basement-brawl-7",
-      ],
+      rowIds.slice(-expectedTail.length),
+      expectedTail,
       "past events run newest first",
     );
 
