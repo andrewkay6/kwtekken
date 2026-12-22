@@ -27,7 +27,7 @@ function escapeRe(text) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-// Body of the first CSS rule whose selector matches, e.g. ".brand-mark".
+// Body of the first CSS rule whose selector matches, e.g. ".brand svg".
 // Anchored to the start of a line so a compound selector such as
 // ".header-bar > .header-join" is never mistaken for the bare ".header-join".
 function ruleBody(css, selector) {
@@ -58,24 +58,10 @@ function mediaBlock(css, pattern) {
 const PHONE = "max-width:\\s*700px";
 
 describe("KW Ringside header markup", () => {
-  it("uses the circular PNG brand mark, not the red SVG tile", async () => {
+  it("uses the shared inline artwork inside the named home link", async () => {
     const header = await read(HEADER_PATH);
-
-    assert.match(header, /src="\/favicon\.png"/, "the brand mark ships the PNG drawing");
-    assert.doesNotMatch(header, /favicon\.svg/, "the red SVG tile must not return");
-    assert.match(header, /className="brand-mark"/);
-  });
-
-  it("renders the wordmark as mixed-case KW Tekken", async () => {
-    const header = await read(HEADER_PATH);
-    const styles = await read(STYLES_PATH);
-
-    assert.match(header, />KW Tekken</, "the wordmark stays mixed case");
-
-    const name = ruleBody(styles, ".brand-name");
-
-    assert.ok(name, "the wordmark is styled");
-    assert.doesNotMatch(name, /text-transform:\s*uppercase/, "no forced caps");
+    assert.match(header, /aria-label="KW Tekken home">\s*<Wordmark inline \/>\s*<\/a>/);
+    assert.doesNotMatch(header, /favicon|brand-name/);
   });
 
   it("links the three tabs to real hash routes", async () => {
@@ -183,38 +169,12 @@ describe("KW Ringside header layout", () => {
     assert.match(bar, /padding:\s*0 var\(--pad\)/);
   });
 
-  it("sizes the circular mark 46px desktop and 37px phone", async () => {
+  it("scales the inline artwork to leave room for Discord", async () => {
     const styles = await read(STYLES_PATH);
-    const mark = ruleBody(styles, ".brand-mark");
-
-    assert.ok(mark, "the brand mark is styled");
-    assert.match(mark, /border-radius:\s*50%/, "the mark is a circle");
-    assert.match(mark, /height:\s*46px/);
-    assert.match(mark, /width:\s*46px/);
-
-    const phone = mediaBlock(styles, PHONE);
-    const phoneMark = ruleBody(phone, ".brand-mark");
-
-    assert.ok(phoneMark, "the mark rescales on phones");
-    assert.match(phoneMark, /height:\s*37px/);
-    assert.match(phoneMark, /width:\s*37px/);
-  });
-
-  it("sets the wordmark to 27px desktop and 23px phone", async () => {
-    const styles = await read(STYLES_PATH);
-    const name = ruleBody(styles, ".brand-name");
-
-    assert.ok(name, "the wordmark is styled");
-    assert.match(name, /font-family:\s*var\(--font-display\)/);
-    assert.match(name, /font-size:\s*27px/);
-    assert.match(name, /font-weight:\s*700/);
-    assert.match(name, /letter-spacing:\s*-1px/);
-
-    const phone = mediaBlock(styles, PHONE);
-    const phoneName = ruleBody(phone, ".brand-name");
-
-    assert.ok(phoneName);
-    assert.match(phoneName, /font-size:\s*23px/);
+    const mark = ruleBody(styles, ".brand svg");
+    assert.match(mark, /width: clamp\(150px, 16vw, 194px\)/);
+    assert.match(mark, /height: auto/);
+    assert.match(ruleBody(mediaBlock(styles, PHONE), ".brand svg"), /width: min\(46vw, 178px\)/);
   });
 
   it("underlines the active tab in red", async () => {

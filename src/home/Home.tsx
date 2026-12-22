@@ -18,8 +18,10 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
   KeyboardEvent as ReactKeyboardEvent,
+  ReactNode,
   TouchEvent as ReactTouchEvent,
 } from "react";
+import { Wordmark } from "../shell/Wordmark";
 import { photoSections } from "../content/photos";
 import { youtubePlaylistUrl } from "../events/events.mjs";
 import { DISCORD_URL, TWITCH_URL, YOUTUBE_URL } from "../shell/links";
@@ -156,6 +158,26 @@ function ArrowIcon() {
     <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M4.5 12h14M13 6.5l5.5 5.5L13 17.5" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
     </svg>
+  );
+}
+
+function EventCard({ url, children }: { url: string | null; children: ReactNode }) {
+  const content = (
+    <>
+      <div className="home-event-heading">
+        <h2>Next event</h2>
+        {url && <span>start.gg <ArrowIcon /></span>}
+      </div>
+      {children}
+    </>
+  );
+
+  return url ? (
+    <a className="home-event-card" href={url} {...externalLinkProps()}>
+      {content}
+    </a>
+  ) : (
+    <div className="home-event-card">{content}</div>
   );
 }
 
@@ -672,44 +694,31 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
         className="home-hero"
         id="top"
       >
-        <div className="home-brand">
-          <h1 className="home-title">
-            <span className="sr-only">KW Tekken</span>
-            <svg aria-hidden="true" viewBox="0 0 376 230" fill="currentColor">
-              <g className="home-title-kw" transform="translate(29 0) skewX(-8)">
-                <path d="M0 0H21V41L40 0H64L41 43L68 105H44L28 66L21 80V105H0Z" />
-                <path d="M56 0H78L84 62L96 0H113L125 62L131 0H153L136 105H116L104 44L93 105H73Z" />
-              </g>
-              <g className="home-title-tekken" transform="translate(3 125) skewX(-8)">
-                <path d="M0 0H60V20H40V105H19V20H0Z" />
-                <path d="M62 0H117V20H83V43H113V63H83V85H117V105H62Z" />
-                <path d="M120 0H141V41L160 0H184L161 43L187 105H164L148 66L141 80V105H120Z" />
-                <path d="M187 0H208V41L227 0H251L228 43L254 105H231L215 66L208 80V105H187Z" />
-                <path d="M254 0H309V20H275V43H305V63H275V85H309V105H254Z" />
-                <path d="M312 0H331L353 60V0H373V105H354L332 45V105H312Z" />
-              </g>
-            </svg>
-          </h1>
-          <div className="home-brand-actions">
-            <a className="button primary home-watch-event" href={fullEventUrl} {...externalLinkProps()}>
-              <PlayIcon />
-              Watch full event
-            </a>
-            <a className="home-vods-link" href={YOUTUBE_URL} {...externalLinkProps()}>
-              All VODs
-              <ArrowIcon />
-            </a>
-          </div>
-        </div>
-
         <div className="home-media" ref={mediaRef}>
           <div
             className="home-motion"
+            data-phase={highlights.phase}
             onKeyDown={handleFrameKeyDown}
             onTouchEnd={handleTouchEnd}
             onTouchStart={handleTouchStart}
             ref={frameRef}
           >
+            <div className="home-overlay">
+              <h1 className="home-brand home-title">
+                <span className="sr-only">KW Tekken</span>
+                <Wordmark />
+              </h1>
+              <div className="home-brand-actions">
+                <a className="button primary home-watch-event" href={fullEventUrl} {...externalLinkProps()}>
+                  <PlayIcon />
+                  Watch full event
+                </a>
+                <a className="home-vods-link" href={YOUTUBE_URL} {...externalLinkProps()}>
+                  All VODs
+                  <ArrowIcon />
+                </a>
+              </div>
+            </div>
             {highlights.phase === "ready" && activeClip && (
               <>
                 <a
@@ -874,8 +883,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
       <section aria-label="Next up" className="home-lower" id="events">
         <aside className="home-next">
           {nextUp.kind === "event" && (
-            <>
-              <h2>Next event</h2>
+            <EventCard url={nextUp.registerUrl}>
               <div className="home-date">
                 <div className="home-date-box">
                   <span>{nextUp.date.month}</span>
@@ -891,16 +899,7 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
                   )}
                 </div>
               </div>
-              {nextUp.registerUrl && (
-                <a
-                  className="button primary home-panel-action"
-                  href={nextUp.registerUrl}
-                  {...externalLinkProps()}
-                >
-                  Register on start.gg
-                </a>
-              )}
-            </>
+            </EventCard>
           )}
 
           {nextUp.kind === "album" && (

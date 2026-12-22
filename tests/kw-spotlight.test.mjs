@@ -379,23 +379,21 @@ describe("home hero structure", () => {
     assert.ok(guard !== -1 && iframe > guard, "the iframe sits inside the fallback branch");
   });
 
-  it("stacks the white KW and red TEKKEN brand over the fade", async () => {
+  it("uses the same vector drawing for the desktop hero and inline header", async () => {
     const { home, css } = await readSources();
-
-    assert.ok(home.includes('<span className="sr-only">KW Tekken</span>'));
-    assert.ok(home.includes('className="home-title-kw"'));
-    assert.ok(home.includes('className="home-title-tekken"'));
+    const art = await readFile(join(REPO_ROOT, "src/shell/Wordmark.tsx"), "utf8");
+    assert.match(home, /<span className="sr-only">KW Tekken<\/span>\s*<Wordmark \/>/);
+    assert.match(art, /inline \? "0 0 190 52" : "0 0 750 510"/);
+    assert.match(art, /fill="var\(--red\)"/);
     assert.match(css, /home-title svg \{\s*display: block/);
-    assert.match(css, /main\.page-home \.home-title-kw \{\s*color: var\(--text\)/);
-    assert.match(css, /main\.page-home \.home-title-tekken \{\s*color: var\(--red\)/);
   });
 
-  it("keeps the clip poster in the player and uses a CSS glow behind the brand", async () => {
+  it("keeps the clip poster in the player and fades only its left edge", async () => {
     const { home, css } = await readSources();
 
     assert.match(home, /poster=\{assets \? assets\.posterUrl : undefined\}/);
     assert.doesNotMatch(home + css, /backdropPoster|--kw-backdrop/);
-    assert.match(css, /\.home-hero \{[^}]*background: radial-gradient\(/);
+    assert.match(css, /\.home-video \{[^}]*mask-image: linear-gradient\(90deg, transparent,[^}]*#000 33%\)/);
     assert.doesNotMatch(css, /\.home-hero \{[^}]*url\(/);
   });
 
@@ -473,12 +471,13 @@ describe("home hero structure", () => {
     assert.ok(scoped > 20, "the stylesheet really covers the home surface");
   });
 
-  it("centers the desktop rows with a shared bounded gap and aligned columns", async () => {
+  it("aligns the full-width banner controls with the lower columns", async () => {
     const { css } = await readSources();
 
     assert.match(css, /--pad: max\(6vw, 50% - 770px\)/);
-    assert.match(css, /\.home-hero,\s*main\.page-home \.home-lower \{[^}]*gap: clamp\(20px, 3vw, 56px\)[^}]*grid-template-columns: minmax\(0, 514fr\) minmax\(0, 970fr\)/);
+    assert.match(css, /\.home-lower \{[^}]*gap: clamp\(20px, 3vw, 56px\)[^}]*grid-template-columns: minmax\(0, 514fr\) minmax\(0, 970fr\)/);
     assert.doesNotMatch(css, /\.home-(?:hero|lower) \{[^}]*justify-content: space-between/);
+    assert.match(css, /\.home-bars \{[^}]*left: var\(--pad\)[^}]*right: var\(--pad\)/);
     assert.match(css, /bottom: 29px/, "the control row");
     assert.match(css, /bottom: 14px/, "the segment row");
     assert.match(css, /height: 4px/, "thin desktop segments");
@@ -489,7 +488,7 @@ describe("home hero structure", () => {
 
     assert.match(css, /@media \(max-width: 700px\)/);
     assert.match(css, /main\.page-home \.home-lower \{[^}]*padding: 0 20px/);
-    assert.match(css, /main\.page-home \.home-meta \{[^}]*margin: 0 20px/);
+    assert.match(css, /main\.page-home \.home-meta \{[^}]*padding: 15px 20px/);
     assert.match(css, /main\.page-home \.home-matches \{[^}]*display: none/, "no duplicate mobile list");
     assert.match(css, /main\.page-home \.home-brand \{[^}]*display: none/);
   });
@@ -546,6 +545,9 @@ describe("home hero structure", () => {
     assert.match(home, /YOUTUBE_URL/);
     assert.match(home, /Next event/);
     assert.match(home, /nextUp\.registerUrl/);
-    assert.match(home, /Register on start\.gg/);
+    assert.match(home, /<EventCard url=\{nextUp\.registerUrl\}>\s*<div className="home-date">/);
+    assert.match(home, /<a className="home-event-card" href=\{url\} \{\.\.\.externalLinkProps\(\)\}>\s*\{content\}/);
+    assert.match(home, /<div className="home-event-card">\{content\}<\/div>/);
+    assert.doesNotMatch(home, /Register on start\.gg/);
   });
 });

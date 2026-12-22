@@ -1,7 +1,7 @@
 // kw-visualqa: offline coverage for tools/kw/visual.mjs — the pure report
 // logic the browser QA run is built from. Argument handling, request
 // classification, candidate path sandboxing, media accounting, the
-// blank/overflow/circular-mark verdicts, candidate scanning over real temp
+// blank/overflow/wordmark verdicts, candidate scanning over real temp
 // fixtures, report aggregation and the CLI's usage/launch-error contract all
 // run on Node built-ins. The browser runtime itself is never launched here
 // (no Playwright, no Chromium, no network in the guest) — the structural
@@ -31,7 +31,7 @@ import {
   collectDistinctMp4Urls,
   countDistinctMp4Urls,
   expectedScreenshotNames,
-  isCircularBrandMark,
+  isInlineWordmark,
   mimeForPath,
   parseArgs,
   resolveCandidateFile,
@@ -375,7 +375,7 @@ describe("mp4 accounting", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Blank-screen, overflow and circular-mark verdicts
+// Blank-screen, overflow and wordmark verdicts
 // ---------------------------------------------------------------------------
 
 describe("assessBlankScreen", () => {
@@ -415,19 +415,18 @@ describe("checkHorizontalOverflow", () => {
   });
 });
 
-describe("isCircularBrandMark", () => {
-  it("accepts a loaded image whose radius is half its width", () => {
-    assert.equal(isCircularBrandMark({ borderRadius: 23, width: 46, naturalWidth: 92 }), true);
-    assert.equal(isCircularBrandMark({ borderRadius: 18.5, width: 37, naturalWidth: 74 }), true);
+describe("isInlineWordmark", () => {
+  const mark = { width: 178, height: 49, hasEmblem: true, hasLettering: true };
+
+  it("accepts an inline wordmark with both parts visible", () => {
+    assert.equal(isInlineWordmark(mark), true);
   });
 
-  it("rejects square marks, unloaded images and malformed input", () => {
-    assert.equal(isCircularBrandMark({ borderRadius: 7, width: 46, naturalWidth: 92 }), false, "rounded rect");
-    assert.equal(isCircularBrandMark({ borderRadius: 23, width: 46, naturalWidth: 0 }), false, "unloaded");
-    assert.equal(isCircularBrandMark({ borderRadius: 23, width: 0, naturalWidth: 92 }), false);
-    assert.equal(isCircularBrandMark({ borderRadius: NaN, width: 46, naturalWidth: 92 }), false);
-    assert.equal(isCircularBrandMark(null), false);
-    assert.equal(isCircularBrandMark({}), false);
+  it("rejects missing, incomplete, collapsed and square artwork", () => {
+    for (const invalid of [null, {}, { ...mark, width: 49 }, { ...mark, height: 0 },
+      { ...mark, hasEmblem: false }, { ...mark, hasLettering: false }]) {
+      assert.equal(isInlineWordmark(invalid), false);
+    }
   });
 });
 

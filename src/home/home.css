@@ -17,9 +17,21 @@ main.page-home .home-media {
   min-width: 0;
 }
 
+main.page-home .home-overlay {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  bottom: 24px;
+  pointer-events: none;
+}
+
+main.page-home .home-overlay a {
+  pointer-events: auto;
+}
+
 main.page-home .home-title {
-  width: min(84%, 410px);
-  margin: 0 0 clamp(24px, 3vw, 42px);
+  width: min(23vw, 340px, max(235px, 40svh));
+  margin: 0 0 24px;
   transform: none;
 }
 
@@ -27,14 +39,6 @@ main.page-home .home-title svg {
   display: block;
   width: 100%;
   height: auto;
-}
-
-main.page-home .home-title-kw {
-  color: var(--text);
-}
-
-main.page-home .home-title-tekken {
-  color: var(--red);
 }
 
 main.page-home .home-brand-actions {
@@ -162,7 +166,7 @@ main.page-home .home-play-badge svg {
   width: 45%;
 }
 
-/* Only the pause and the sound circle stay visible, in the lower corners.
+/* Pause and sound stay together on the right.
    Previous/next live in the skip controls below: keyboard arrows, swipe
    and these focus-revealed buttons carry them without adding chrome. */
 
@@ -171,7 +175,7 @@ main.page-home .home-controls {
   bottom: 27px;
   display: flex;
   gap: 5px;
-  justify-content: space-between;
+  justify-content: flex-end;
   left: 15px;
   position: absolute;
   right: 15px;
@@ -215,11 +219,11 @@ main.page-home .home-skip {
 }
 
 main.page-home .home-skip-prev {
-  left: 55px;
+  right: 132px;
 }
 
 main.page-home .home-skip-next {
-  right: 55px;
+  right: 94px;
 }
 
 main.page-home .home-skip:focus-visible {
@@ -313,8 +317,9 @@ main.page-home .home-frame-fallback {
 main.page-home .home-meta {
   border-bottom: 1px solid var(--line);
   display: block;
-  margin: 0 20px;
-  padding: 20px 0 25px;
+  margin: 0;
+  background: #141417;
+  padding: 15px 20px;
 }
 
 /* The four captions share grid tracks. Hidden text still sizes both
@@ -436,16 +441,54 @@ main.page-home .home-all-albums:focus-visible {
   color: var(--text);
 }
 
+main.page-home .home-event-card {
+  display: block;
+  background: linear-gradient(110deg, #26181d, #19191d 80%);
+  border: 1px solid #584046;
+  border-radius: 10px;
+  padding: clamp(12px, 1.5vw, 20px);
+  color: var(--text);
+}
+
+main.page-home a.home-event-card:is(:hover, :focus-visible) {
+  border-color: var(--red);
+  outline: 1px solid var(--red);
+}
+
+main.page-home .home-event-heading,
+main.page-home .home-event-heading span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+main.page-home .home-event-heading {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+main.page-home .home-event-heading span {
+  color: #ff6269;
+  font-weight: 700;
+  font-size: 15px;
+}
+
+main.page-home .home-event-heading svg {
+  width: 22px;
+  transform: rotate(-45deg);
+}
+
 main.page-home .home-date {
   align-items: center;
   display: flex;
-  gap: 18px;
-  margin: 20px 0 22px;
+  gap: 15px;
+  margin: 20px 0 0;
 }
 
 main.page-home .home-date-box {
-  background: #1d1d20;
-  border: 1px solid #424246;
+  flex: none;
+  background: #361c23;
+  border: 1px solid #74333d;
   border-radius: 7px;
   color: #ff5960;
   display: grid;
@@ -475,6 +518,7 @@ main.page-home .home-date-box span {
 
 main.page-home .home-date-info {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 main.page-home .home-date-info h3 {
@@ -680,6 +724,7 @@ main.page-home .home-match-info {
 }
 
 main.page-home .home-match-info h3 {
+  overflow-wrap: anywhere;
   font-size: 22px;
   margin: 0 0 2px;
 }
@@ -696,33 +741,58 @@ main.page-home .home-match-info small {
     --pad: max(6vw, 50% - 770px);
   }
 
-  main.page-home .home-hero,
   main.page-home .home-lower {
     display: grid;
     gap: clamp(20px, 3vw, 56px);
     grid-template-columns: minmax(0, 514fr) minmax(0, 970fr);
   }
 
-  main.page-home .home-hero {
-    align-items: center;
-    background: radial-gradient(ellipse 630px 480px at calc(var(--pad) + min(14vw, 220px)) 54%, #39131b88, transparent), #0d0d10;
-    padding: clamp(24px, 2.5vw, 38px) var(--pad);
+  main.page-home .home-motion {
+    --video-left: max(21%, var(--pad));
+    background: #110d12;
+    aspect-ratio: auto;
+    height: clamp(315px, min(48svh, 34vw), 560px);
   }
 
   main.page-home .home-brand {
-    align-self: center;
     display: block;
   }
 
-  main.page-home .home-motion {
-    border-radius: 7px;
+  main.page-home .home-overlay {
+    left: var(--pad);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+
+  main.page-home .home-video-link {
+    left: var(--video-left);
+  }
+
+  main.page-home .home-video {
+    object-position: center 32%;
+    /* Keep only the logo side shaded, including during clip transitions. */
+    mask-image: linear-gradient(90deg, transparent, #0001 5%, #0009 17%, #000 33%);
+  }
+
+  main.page-home .home-play-badge {
+    left: calc(50% + var(--video-left) / 2);
+  }
+
+  /* The fallback embed owns its controls and needs an unobstructed frame. */
+  main.page-home .home-motion:not([data-phase="ready"]) {
+    padding-left: max(43%, calc(var(--pad) + 330px));
+  }
+
+  main.page-home .home-motion-note {
+    left: 43%;
   }
 
   main.page-home .home-controls {
     bottom: 29px;
     gap: 8px;
-    left: 18px;
-    right: 18px;
+    left: var(--pad);
+    right: var(--pad);
   }
 
   main.page-home .home-control {
@@ -735,11 +805,11 @@ main.page-home .home-match-info small {
   }
 
   main.page-home .home-skip-prev {
-    left: 64px;
+    right: calc(var(--pad) + 138px);
   }
 
   main.page-home .home-skip-next {
-    right: 64px;
+    right: calc(var(--pad) + 92px);
   }
 
   main.page-home .home-skip:focus-visible {
@@ -750,8 +820,8 @@ main.page-home .home-match-info small {
   main.page-home .home-bars {
     bottom: 14px;
     gap: 6px;
-    left: 18px;
-    right: 18px;
+    left: var(--pad);
+    right: var(--pad);
   }
 
   main.page-home .home-bar {
@@ -765,8 +835,7 @@ main.page-home .home-match-info small {
     flex-wrap: wrap;
     gap: 12px 16px;
     justify-content: space-between;
-    margin: 16px 0 0;
-    padding: 0;
+    padding: 16px var(--pad);
   }
 
   main.page-home .home-meta-copy h3 {
@@ -822,14 +891,7 @@ main.page-home .home-match-info small {
     aspect-ratio: 1.86;
   }
 
-  main.page-home .home-date {
-    gap: 22px;
-    margin: 27px 0;
-  }
-
   main.page-home .home-date-box {
-    background: #1c1c1f;
-    border-color: #414147;
     color: var(--red);
     font-size: 18px;
     padding: 14px 20px 9px;
@@ -865,6 +927,13 @@ main.page-home .home-match-info small {
     gap: 6px;
   }
 
+  main.page-home .home-event-heading h2 { font-size: 22px; }
+  main.page-home .home-event-heading span { font-size: 13px; }
+  main.page-home .home-event-heading svg { width: 17px; }
+  main.page-home .home-date-info h3 { font-size: 20px; }
+  main.page-home .home-date-box { padding: 6px 12px; }
+  main.page-home .home-date-box strong { font-size: 26px; }
+
   main.page-home .home-date {
     align-items: flex-start;
     flex-direction: column;
@@ -872,27 +941,47 @@ main.page-home .home-match-info small {
   }
 }
 
-/* Phone-only refinements: the subtle bottom shade under the edge-to-edge
-   player controls (compare.css .motion:after). */
-
+/* Reserve a separate action row below the entire 16:9 phone video. */
 @media (max-width: 700px) {
-  main.page-home .home-motion::after {
-    background: linear-gradient(transparent 63%, rgba(4, 4, 5, 0.5));
-    content: "";
-    inset: 0;
-    pointer-events: none;
-    position: absolute;
+  main.page-home .home-motion {
+    --action-row: 78px;
+    height: calc(56.25vw + var(--action-row));
+    aspect-ratio: auto;
+    background: var(--bg);
+    padding-bottom: var(--action-row);
   }
+
+  main.page-home .home-video-link,
+  main.page-home .home-motion-note {
+    bottom: var(--action-row);
+  }
+
+  main.page-home .home-play-badge {
+    top: calc(50% - var(--action-row) / 2);
+  }
+
+  main.page-home .home-controls {
+    bottom: 30px;
+  }
+
+  main.page-home .home-skip {
+    bottom: calc(var(--action-row) + 8px);
+  }
+
+  main.page-home .home-skip-prev { left: 16px; right: auto; }
+  main.page-home .home-skip-next { right: 16px; }
 }
 
-/* On shorter desktops, trade card height for width and keep the player 16:9. */
+@media (max-width: 359px) {
+  main.page-home .home-watch-event svg { display: none; }
+  main.page-home .home-brand-actions { gap: 8px; font-size: 12px; }
+  main.page-home .home-vods-link { gap: 2px; }
+}
+
+/* Shorter desktop viewports use more compact match cards. */
 @media (min-width: 1000px) and (max-height: 1280px) {
   .site-shell:has(> main.page-home) {
     --pad: max(6vw, 50% - clamp(450px, 90svh - 195px, 770px));
-  }
-
-  main.page-home .home-hero {
-    padding-block: clamp(12px, 5svh - 24px, 38px);
   }
 
   main.page-home .home-lower {
@@ -914,7 +1003,6 @@ main.page-home .home-match-info small {
 
   main.page-home .home-date {
     gap: 12px;
-    margin: 10px 0 12px;
   }
 
   main.page-home .home-date-box {
@@ -948,10 +1036,6 @@ main.page-home .home-match-info small {
     align-items: center;
     grid-template-columns: clamp(100px, 36svh - 144px, 54%) minmax(0, 1fr);
     gap: 12px;
-  }
-
-  main.page-home .home-meta {
-    margin-top: 10px;
   }
 
   main.page-home .home-meta-copy h3 {
@@ -996,9 +1080,17 @@ main.page-home .home-match-info small {
     padding-bottom: 12px;
   }
 
+  main.page-home .home-date-info h3 {
+    font-size: 18px;
+  }
+
+  main.page-home .home-date-info small {
+    font-size: 14px;
+  }
+
   main.page-home .home-date {
-    gap: 14px;
-    margin: 12px 0 14px;
+    gap: 12px;
+    margin: 12px 0 0;
   }
 
   main.page-home .home-panel-action {

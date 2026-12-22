@@ -764,3 +764,16 @@ a.events-track:focus-visible svg {
     width: 17px;
   }
 }
+
+/* Keep the results links from squeezing the title beyond phone width. */
+@media (max-width: 480px) {
+  .events-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .events-actions {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 6px;
+  }
+}

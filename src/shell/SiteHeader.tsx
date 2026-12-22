@@ -1,3 +1,4 @@
+import { Wordmark } from "./Wordmark";
 import { Icon } from "./Icons";
 import { DISCORD_URL } from "./links";
 import type { Route, RoutePage } from "./router.mjs";
@@ -13,14 +14,7 @@ export function SiteHeader({ route }: { route: Route }) {
     <header className="site-header">
       <div className="header-bar">
         <a className="brand" href="#home" aria-label="KW Tekken home">
-          <img
-            alt=""
-            className="brand-mark"
-            height="46"
-            src="/favicon.png"
-            width="46"
-          />
-          <span className="brand-name">KW Tekken</span>
+          <Wordmark inline />
         </a>
 
         <nav aria-label="Primary" className="site-tabs">

@@ -14,7 +14,7 @@
 //        --chromium <path> --out <dir> [--timeout-ms <n>]
 //
 // Captures Home, Events, BB13 detail and Photos full pages at 1440 and 390
-// and checks 320/tablet overflow, the circular brand mark, player playback,
+// and checks 320/tablet overflow, the inline SVG wordmark, player playback,
 // the four-clip mp4 budget across looping and navigation, the single mobile
 // player, reduced motion, album interaction and back navigation. Uncaught
 // page errors and blank screens fail the run.
@@ -72,7 +72,7 @@ script adds no dependencies.
   -h, --help          show this help
 
 Captures Home, Events, BB13 detail and Photos full pages at 1440 and 390 and
-checks 320/tablet overflow, the circular brand mark, player playback, at most
+checks 320/tablet overflow, the inline SVG wordmark, player playback, at most
 ${MP4_BUDGET} distinct mp4s across looping and navigation, the single mobile
 player, reduced motion, album interaction and back navigation. Page errors and
 blank screens fail the run.
@@ -333,19 +333,11 @@ export function checkHorizontalOverflow(metrics, tolerance = 1) {
   return source.scrollWidth <= source.clientWidth + tolerance;
 }
 
-/**
- * The brand mark counts as a circular mark only when the image actually
- * loaded and its computed corner radius is half its width (50% circles).
- */
-export function isCircularBrandMark(mark) {
-  const source = mark && typeof mark === "object" ? mark : {};
-  const width = Number.isFinite(source.width) ? source.width : 0;
-  const borderRadius = Number.isFinite(source.borderRadius) ? source.borderRadius : 0;
-  const naturalWidth = Number.isFinite(source.naturalWidth) ? source.naturalWidth : 0;
-
-  if (width <= 0 || naturalWidth <= 0) return false;
-
-  return Math.abs(borderRadius - width / 2) <= 1;
+/** The shared mark must render both the uppercut and the lettering. */
+export function isInlineWordmark(mark) {
+  return Number.isFinite(mark?.width) && Number.isFinite(mark.height) &&
+    mark.height > 0 && mark.width > 3 * mark.height &&
+    mark.hasEmblem && mark.hasLettering;
 }
 
 /**
@@ -938,30 +930,26 @@ export async function runVisualQA(options = {}) {
 
     await runStep(
       checks,
-      "circular-brand-mark",
+      "inline-wordmark",
       timeoutMs,
       async () => {
         const mark = await desktop.evaluate(() => {
-          const image = document.querySelector("header.site-header .brand-mark");
-
-          if (!image) return null;
-
-          const style = window.getComputedStyle(image);
-
+          const svg = document.querySelector("header.site-header .brand svg");
+          if (!svg) return null;
+          const { width, height } = svg.getBoundingClientRect();
+          const [emblem, lettering] = svg.children;
           return {
-            borderRadius: parseFloat(style.borderTopLeftRadius) *
-              (style.borderTopLeftRadius.endsWith("%") ? image.getBoundingClientRect().width / 100 : 1),
-            width: image.getBoundingClientRect().width,
-            naturalWidth: image.naturalWidth,
+            width,
+            height,
+            hasEmblem: !!emblem?.getBBox().width,
+            hasLettering: !!lettering?.getBBox().width,
           };
         });
 
-        if (!mark) throw new Error("no .brand-mark image in the header");
-        if (!isCircularBrandMark(mark)) {
-          throw new Error(`the brand mark is not a loaded circle: ${JSON.stringify(mark)}`);
+        if (!isInlineWordmark(mark)) {
+          throw new Error(`missing or incomplete header wordmark: ${JSON.stringify(mark)}`);
         }
-
-        return `loaded circular mark (${Math.round(mark.borderRadius)}px radius on ${Math.round(mark.width)}px)`;
+        return "inline KW emblem and TEKKEN lettering rendered";
       },
     );
 
@@ -1079,6 +1067,9 @@ export async function runVisualQA(options = {}) {
       async () => {
         await gotoRoute(desktop, "#photos", ".photos-layout", timeoutMs);
 
+        // At 900px the whole gallery can fit. Exercise sticky positioning
+        // at a height where scrolling actually occurs.
+        await desktop.setViewportSize({ width: 1440, height: 540 });
         const pinned = await desktop.evaluate(async () => {
           const header = document.querySelector(".site-header");
           window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" });
@@ -1087,6 +1078,7 @@ export async function runVisualQA(options = {}) {
           window.scrollTo({ top: 0, behavior: "instant" });
           return visible;
         });
+        await desktop.setViewportSize({ width: 1440, height: 900 });
         if (!pinned) throw new Error("Header scrolled out of view on the Photos page");
 
         const target = await desktop.evaluate(() => {
