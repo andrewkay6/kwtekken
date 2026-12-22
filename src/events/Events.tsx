@@ -12,16 +12,18 @@
 // modules so the offline suite exercises exactly what the browser runs.
 
 import { Fragment, useEffect, useMemo, useState } from "react";
+import recordings from "./recordings.json";
 import archiveJson from "../../public/archive.json";
 import eventsJson from "../../public/events.json";
 import { photoSections } from "../content/photos";
 import { loadHighlightsManifest, watchMatchUrl } from "../home/highlights.mjs";
-import type { HighlightClip, HighlightsValidation } from "../home/highlights.mjs";
+import type { HighlightsValidation } from "../home/highlights.mjs";
 import { DISCORD_URL } from "../shell/links";
 import { routeHref } from "../shell/router.mjs";
 import { formatClockTime } from "../shell/time.mjs";
-import type { EventMatchList, EventModel, EventModelRow } from "./events.mjs";
+import type { EventMatch, EventMatchList, EventModel, EventModelRow } from "./events.mjs";
 import {
+  archivedMatches,
   buildEventMatchList,
   buildEventModel,
   formatFullDateLabel,
@@ -118,14 +120,13 @@ function PlayIcon() {
 }
 
 /** Plain "TagA vs TagB" form for link labels and match rows. */
-function clipTagNames(clip: HighlightClip): string {
+function clipTagNames(clip: EventMatch): string {
   return clip.players.map((player) => player.tag).join(" vs ");
 }
 
 /**
- * The featured match poster. Assets live under media/highlights/<version>/
- * on the staged Pages candidate; when a poster cannot be served the frame
- * degrades to the dark panel instead of showing a broken image.
+ * Featured posters come from the current bundle or the event archive.
+ * The match link stays usable if its image fails.
  */
 function HighlightPoster({ poster }: { poster: string }) {
   const [failed, setFailed] = useState(false);
@@ -137,7 +138,6 @@ function HighlightPoster({ poster }: { poster: string }) {
       alt=""
       className="events-poster"
       decoding="async"
-      loading="lazy"
       onError={() => setFailed(true)}
       src={`/${poster}`}
     />
@@ -258,10 +258,24 @@ function FeaturedMatch({ matchList }: { matchList: EventMatchList }) {
   const watchUrl = watchMatchUrl(clip.videoId);
   const names = clipTagNames(clip);
 
+  if (matchList.archived && watchUrl) {
+    return (
+      <a className="events-recording" href={watchUrl} {...externalLinkProps()}>
+        <figure className="events-featured-figure">
+          <HighlightPoster key={clip.poster} poster={clip.poster} />
+        </figure>
+        <div className="events-recording-action">
+          <PlayIcon /> Watch {clip.round}
+          <span>{names}</span>
+        </div>
+      </a>
+    );
+  }
+
   return (
     <article className="events-featured">
       <figure className="events-featured-figure">
-        <HighlightPoster poster={clip.poster} />
+        <HighlightPoster key={clip.poster} poster={clip.poster} />
         {watchUrl ? (
           <a
             aria-label={`Watch ${names} on YouTube`}
@@ -365,7 +379,7 @@ function EventDetail({ detail }: { detail: EventModelRow | null }) {
   }, [detail]);
 
   const matchList = useMemo(
-    () => (detail ? buildEventMatchList(detail, manifest) : null),
+    () => buildEventMatchList(detail, manifest) ?? archivedMatches(detail, recordings),
     [detail, manifest],
   );
 
@@ -426,15 +440,23 @@ function EventDetail({ detail }: { detail: EventModelRow | null }) {
           {title.after}
         </h1>
         {dateLabel !== "" ? <small>{dateLabel}</small> : null}
-        {detail.hasResults && detail.sourceUrl ? (
-          <a
-            className="button primary events-summary-action"
-            href={detail.sourceUrl}
-            {...externalLinkProps()}
-          >
-            Results &amp; bracket
-          </a>
-        ) : null}
+        <div className="events-actions">
+          {photoSection?.photos.length ? (
+            <a className="events-album-link" href={routeHref("photos", photoSection.id)}>
+              Photos ({photoSection.photos.length}) <Chevron direction="right" />
+            </a>
+          ) : null}
+          {vodUrl && (
+            <a className="button secondary" href={vodUrl} {...externalLinkProps()}>
+              Playlist
+            </a>
+          )}
+          {detail.hasResults && detail.sourceUrl && (
+            <a className="button primary" aria-label="Results &amp; bracket" href={detail.sourceUrl} {...externalLinkProps()}>
+              Results<span className="events-bracket-label">&nbsp;&amp; bracket</span>
+            </a>
+          )}
+        </div>
       </header>
 
       {matchList ? (
@@ -442,63 +464,17 @@ function EventDetail({ detail }: { detail: EventModelRow | null }) {
           <FeaturedMatch matchList={matchList} />
           <MatchesList key={detail.id} matchList={matchList} />
         </div>
-      ) : null}
-
-      {matchList === null && manifest !== null
-        ? detail.hasVod && vodUrl ? (
-            <section
-              aria-label="Video on demand"
-              className="events-detail-section"
-            >
-              <h2>VODs</h2>
-              <a
-                className="button secondary"
-                href={vodUrl}
-                {...externalLinkProps()}
-              >
-                Watch on YouTube
-              </a>
-            </section>
-          ) : !detail.hasResults && !detail.hasPhotos ? (
-            <p className="events-detail-empty">
-              Nothing verified for this event yet. Brackets and VODs appear
-              here once they are published — meanwhile, the{" "}
-              <a
-                className="text-link"
-                href={DISCORD_URL}
-                rel="noreferrer"
-                target="_blank"
-              >
-                Discord
-              </a>{" "}
-              has the latest.
-            </p>
-          ) : null
-        : null}
-
-      {detail.hasPhotos && photoSection && matchList ? (
-        <a className="events-album-link" href={routeHref("photos", photoSection.id)}>
-          Event photos ({photoSection.photos.length}) <Chevron direction="right" />
+      ) : manifest !== null && photoSection?.photos.length ? (
+        <a className="events-gallery" href={routeHref("photos", photoSection.id)}
+           aria-label={`Open ${photoSection.title} album`}>
+          {photoSection.photos.slice(0, 3).map((photo) => (
+            <img key={photo.id} alt={photo.alt} src={photo.src} />
+          ))}
         </a>
-      ) : detail.hasPhotos && photoSection ? (
-        <section aria-label="Event photos" className="events-detail-section">
-          <h2>Photos</h2>
-          <div
-            aria-label={`${photoSection.title} photo gallery`}
-            className="photo-mosaic events-detail-photos"
-          >
-            {photoSection.photos.map((photo) => (
-              <figure className="photo-tile" key={photo.id}>
-                <img
-                  alt={photo.alt}
-                  className="event-photo"
-                  loading="lazy"
-                  src={photo.src}
-                />
-              </figure>
-            ))}
-          </div>
-        </section>
+      ) : manifest !== null && !vodUrl && !detail.hasResults ? (
+        <p className="events-detail-empty">
+          No recordings or results are available for this event.
+        </p>
       ) : null}
     </section>
   );
@@ -517,7 +493,7 @@ export default function Events({ id = null }: EventsProps) {
     [id],
   );
 
-  if (id) return <EventDetail detail={model.detail} />;
+  if (id) return <EventDetail key={id} detail={model.detail} />;
 
   return <EventsList model={model} />;
 }

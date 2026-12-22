@@ -13,6 +13,7 @@ import { join, resolve } from "node:path";
 import { describe, it } from "node:test";
 
 import {
+  archivedMatches,
   buildEventMatchList,
   buildEventModel,
   formatFullDateLabel,
@@ -524,5 +525,37 @@ describe("Events page sources", () => {
 
     assert.equal(css.includes("url("), false, "events.css: imagery is bundled assets, never CSS urls");
     assert.match(css, /@media/, "the layout is responsive, never a fixed screenshot");
+  });
+});
+describe("persistent event recordings", () => {
+  it("keeps archived matches and their grand final posters separate from the rotating library", async () => {
+    const archive = JSON.parse(await readFile(join(REPO_ROOT, "public/archive.json"), "utf8"));
+    const records = JSON.parse(await readFile(join(REPO_ROOT, "src/events/recordings.json"), "utf8"));
+    const all = new Set();
+    for (const [id, entry] of Object.entries(records)) {
+      const event = archive.entries.find((row) => row.id === id);
+      assert.ok(event);
+      const list = archivedMatches(event, records);
+      assert.equal(list.matches.length, entry.matches.length);
+      assert.equal(list.featured.round, "Grand Final");
+      assert.ok((await readFile(join(REPO_ROOT, "public", list.featured.poster))).length);
+      for (const match of list.matches) {
+        assert.ok(watchMatchUrl(match.videoId));
+        assert.ok(!all.has(match.videoId));
+        all.add(match.videoId);
+      }
+      assert.equal(archivedMatches({ ...event, vodPlaylistId: "wrong" }, records), null);
+      assert.equal(archivedMatches({ ...event, id: "unknown" }, records), null);
+    }
+    assert.ok(all.size >= 47);
+  });
+
+  it("falls back to the album or playlist for missing or invalid recordings", () => {
+    const entry = { playlistId: BB12_DETAIL.vodPlaylistId, matches: [null, { videoId: "invalid" }] };
+    const records = { [BB12_DETAIL.id]: entry };
+    assert.equal(archivedMatches(BB12_DETAIL, records), null);
+    assert.equal(archivedMatches(null, records), null);
+    assert.equal(archivedMatches(BB12_DETAIL, {}), null);
+    assert.equal(archivedMatches({ ...BB12_DETAIL, vodPlaylistId: null }, records), null);
   });
 });

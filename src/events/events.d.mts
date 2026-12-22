@@ -68,10 +68,17 @@ export interface EventModelInput {
 }
 
 /** The complete, validated match library of one event's detail page. */
+export type EventMatch = Pick<HighlightClip, "id" | "round" | "videoId"> & {
+  players: { tag: string }[];
+};
+
+export declare function archivedMatches(detail: EventModelRow | null, recordings: unknown): EventMatchList | null;
+
 export interface EventMatchList {
+  archived?: boolean;
   eventName: string;
-  featured: HighlightClip;
-  matches: HighlightClip[];
+  featured: EventMatch & { poster: string };
+  matches: EventMatch[];
 }
 
 /** A real local photo usable by the between-events block. */

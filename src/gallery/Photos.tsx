@@ -229,14 +229,16 @@ export default function Photos({ id = null }: { id?: string | null }) {
     };
   }, [viewerOpen]);
 
-  // Deep link (#photos/<album-id>): bring the matching album card into view.
+  // Open the requested album and leave its card ready for focus on close.
   // The shell also scrolls to the element carrying the album id.
   useEffect(() => {
     if (!id) return;
     if (!albums.some((album) => album.id === id)) return;
 
-    document.getElementById(id)?.scrollIntoView({ block: "start" });
-  }, [id, albums]);
+    const card = document.getElementById(id);
+    card?.scrollIntoView({ block: "start" });
+    openAlbum(id, card?.querySelector("button") ?? null);
+  }, [id, albums, openAlbum]);
 
   // Preload only the immediate neighbours of the shown photo, and only while
   // the viewer is open; full-size images are never fetched eagerly in bulk.

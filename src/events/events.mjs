@@ -1,3 +1,5 @@
+import { watchMatchUrl } from "../home/highlights.mjs";
+
 // Pure data logic for the KW Tekken events page: the featured/upcoming card,
 // the event archive rows and the event detail view. Framework-free, no node:
 // builtins and no import.meta, so the offline test suite exercises exactly the
@@ -487,6 +489,37 @@ export function buildEventMatchList(detail, manifest) {
         : "",
     featured: clips[0],
     matches: clips,
+  };
+}
+
+/** Match links survive rotation of the homepage media bundle. Require
+ * both the event key and the verified playlist, never just a similar title. */
+export function archivedMatches(detail, recordings) {
+  if (!detail?.vodPlaylistId || !isSafePlaylistId(detail.vodPlaylistId)) return null;
+  const entry = recordings?.[detail.id];
+  if (entry?.playlistId !== detail.vodPlaylistId || !Array.isArray(entry.matches)) return null;
+
+  const matches = [];
+  const seen = new Set();
+  for (const row of entry.matches) {
+    if (!watchMatchUrl(row?.videoId) || seen.has(row.videoId) ||
+        !Array.isArray(row.players) || row.players.length !== 2 ||
+        !row.players.every((tag) => text(tag).trim()) || !text(row.round).trim()) continue;
+
+    seen.add(row.videoId);
+    matches.push({
+      id: row.videoId,
+      videoId: row.videoId,
+      round: row.round,
+      players: row.players.map((tag) => ({ tag })),
+    });
+  }
+  if (!matches.length) return null;
+  return {
+    eventName: detail.name,
+    matches,
+    featured: { ...matches[0], poster: `event-posters/${matches[0].videoId}.webp` },
+    archived: true,
   };
 }
 

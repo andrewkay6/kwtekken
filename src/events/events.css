@@ -184,13 +184,18 @@
 
 /* Summary header (.summary): title, date below, action right. */
 
+.events-detail {
+  margin-inline: auto;
+  max-width: calc(1440px + 2 * var(--pad));
+}
+
 .events-summary {
-  align-items: center;
-  border-bottom: 1px solid var(--line);
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 6px 18px;
-  padding: 30px 0 34px;
+  align-items: center;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
 }
 
 .events-summary h1 {
@@ -208,14 +213,50 @@
   color: var(--muted);
   display: block;
   font: 16px var(--font-body);
-  margin-top: 6px;
-  order: 3;
-  width: 100%;
+  grid-column: 1;
 }
 
-.events-summary-action {
-  margin-left: auto;
-  order: 2;
+.events-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.events-actions .button {
+  font-size: 15px;
+  padding: 12px 18px;
+}
+
+.events-recording {
+  display: block;
+  min-width: 0;
+}
+
+.events-recording-action {
+  color: var(--red);
+  font-weight: 700;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 14px;
+}
+
+.events-recording-action svg {
+  fill: currentColor;
+  width: 18px;
+}
+
+.events-recording-action span {
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.events-recording:hover .events-poster {
+  filter: brightness(1.12);
 }
 
 /* Detail body (.split 1.7fr 1fr): featured match left, Matches right. */
@@ -225,7 +266,7 @@
   display: grid;
   gap: 4vw;
   grid-template-columns: 1.7fr 1fr;
-  margin: 38px 0;
+  margin: 24px 0 0;
 }
 
 .events-featured {
@@ -369,7 +410,7 @@
 }
 
 .events-album-link {
-  margin-top: 16px;
+  min-height: 44px;
 }
 
 
@@ -433,21 +474,44 @@ a.events-track:focus-visible svg {
   color: var(--red);
 }
 
-/* Detail extras: verified VOD fallback, photos, empty state. */
-
-.events-detail-section {
-  border-top: 1px solid var(--line);
-  margin-top: 34px;
-  padding-top: 24px;
+/* For events without recordings, let the album fill the available width. */
+.events-gallery {
+  display: grid;
+  grid-template-columns: 1.8fr 1fr;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  height: clamp(320px, 58svh, 680px);
+  margin-top: 24px;
 }
 
-.events-detail-section h2 {
-  font-size: clamp(1.4rem, 1.1rem + 1.4vw, 1.75rem);
-  margin: 0 0 14px;
+.events-gallery img {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: cover;
+  border-radius: 7px;
 }
 
-.events-detail-photos {
-  margin-top: 4px;
+.events-gallery img:first-child,
+.events-gallery img:nth-child(2):last-child {
+  grid-row: span 2;
+}
+
+.events-gallery img:only-child {
+  grid-column: 1 / -1;
+  object-fit: contain;
+}
+
+@media (max-width: 960px) {
+  .events-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .events-actions {
+    grid-column: 1;
+    grid-row: auto;
+    margin-top: 6px;
+  }
 }
 
 .events-detail-empty {
@@ -578,12 +642,12 @@ a.events-track:focus-visible svg {
   .events-back {
     font-size: 14px;
     gap: 5px;
-    margin-top: 20px;
+    margin-top: 12px;
   }
 
   .events-summary {
     border-bottom: 0;
-    padding: 21px 0 24px;
+    padding: 12px 0 16px;
   }
 
   .events-summary h1 {
@@ -592,13 +656,46 @@ a.events-track:focus-visible svg {
 
   .events-summary small {
     font-size: 14px;
-    order: 2;
   }
 
-  .events-summary-action {
-    margin: 20px 0 0;
-    order: 3;
-    width: 100%;
+  .events-actions {
+    gap: 4px 8px;
+  }
+
+  .events-actions .button {
+    flex: 1 1 auto;
+    font-size: 14px;
+    padding-inline: 8px;
+  }
+
+  .events-bracket-label {
+    display: none;
+  }
+
+  .events-album-link {
+    font-size: 14px;
+  }
+
+  .events-gallery {
+    margin-top: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: 2fr 1fr;
+    height: min(53svh, 100vw);
+    gap: 8px;
+  }
+
+  .events-gallery img:first-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .events-gallery img:only-child {
+    grid-row: 1 / -1;
+  }
+
+  .events-gallery img:nth-child(2):last-child {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 
   .events-split {
@@ -640,17 +737,23 @@ a.events-track:focus-visible svg {
   }
 
   .events-matches {
-    margin-top: 26px;
+    margin-top: 14px;
+  }
+
+  /* Keep three previews on phones where the full list is expandable. */
+  .events-matches:has(button[aria-expanded="false"]) .events-tracks li:nth-child(n + 4) {
+    display: none;
   }
 
   .events-matches h2 {
+    margin-bottom: 4px;
     font-size: 1.55rem;
   }
 
   .events-track {
     font-size: 15px;
-    gap: 4px 12px;
-    min-height: 64px;
+    gap: 0 12px;
+    min-height: 54px;
   }
 
   .events-track small {
@@ -659,14 +762,5 @@ a.events-track:focus-visible svg {
 
   .events-track svg {
     width: 17px;
-  }
-
-  .events-detail-section {
-    margin-top: 26px;
-    padding-top: 20px;
-  }
-
-  .events-detail-section h2 {
-    font-size: 1.55rem;
   }
 }
