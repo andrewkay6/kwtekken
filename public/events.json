@@ -1,26 +1,26 @@
 {
-  "sourceUrl": "https://www.start.gg/tournament/basement-brawl-13-caf-edition/details",
-  "generatedAt": "2026-12-05T21:26:47.000Z",
+  "sourceUrl": "https://www.start.gg/tournament/basement-brawl-14-caf-edition/details",
+  "generatedAt": "2026-12-22T20:58:03.000Z",
   "tournament": {
-    "name": "Basement Brawl #13 (CAFÉ EDITION)",
-    "slug": "tournament/basement-brawl-13-caf-edition",
-    "startAt": 1797550200,
-    "endAt": 1797561000,
+    "name": "Basement Brawl #14 (CAFÉ EDITION)",
+    "slug": "tournament/basement-brawl-14-caf-edition",
+    "startAt": 1799969400,
+    "endAt": 1799980200,
     "venueAddress": "17 Benton St, Kitchener, ON N2G 1V8, Canada",
     "city": "Kitchener",
     "region": "ON",
     "countryCode": "CA",
-    "embedTitle": "Basement Brawl #13 (CAFÉ EDITION)",
-    "embedDescription": "The best place for Basement Brawl #13 (CAFÉ EDITION) brackets, streams, standings and schedules all in one place!",
-    "embedImageUrl": "https://images.start.gg/images/tournament/981385/image-bcf02ba48705478f4f21a71d3dace29f-optimized.png"
+    "embedTitle": "Basement Brawl #14 (CAFÉ EDITION)",
+    "embedDescription": "The best place for Basement Brawl #14 (CAFÉ EDITION) brackets, streams, standings and schedules all in one place!",
+    "embedImageUrl": "https://images.start.gg/images/tournament/986009/image-6b7ea11f5ff7b33edaa545c1c0b4fe1b-optimized.png"
   },
   "events": [
     {
-      "id": 1769502,
+      "id": 1779160,
       "name": "Tekken 8 Singles",
-      "slug": "tournament/basement-brawl-13-caf-edition/event/tekken-8-singles",
-      "startAt": 1797550200,
-      "numEntrants": 0,
+      "slug": "tournament/basement-brawl-14-caf-edition/event/tekken-8-singles",
+      "startAt": 1799969400,
+      "numEntrants": 1,
       "videogame": "TEKKEN 8"
     }
   ]
