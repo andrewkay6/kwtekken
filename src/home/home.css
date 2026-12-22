@@ -1,20 +1,5 @@
-/* KW home — December 18 Ringside fidelity pass.
-   Every rule is scoped under main.page-home so it beats the legacy global
-   home rules in src/styles.css (which this scope may not edit) by
-   specificity, not bundle order. The desktop layout reproduces
-   _sandbox_checks/desktop.css.txt (450/780 columns, 604px hero, 46px
-   player inset, 29px/14px control and segment rows); the phone layout
-   reproduces _sandbox_checks/compare.css.txt (edge-to-edge player flush
-   below the tabs, 20px gutters, caption under the player). Palette and
-   gutters come from the shell tokens: near-black canvas, offwhite text,
-   red accent, hairline dividers, 6vw gutters at 1440. */
-
-/* Hero — full-bleed band -------------------------------------------------- */
-/* Mobile-first base: a plain block so the player sits flush below the
-   header tabs. The gameplay backdrop is added only at desktop widths and
-   only from the already-fetched selected-clip poster (the --kw-backdrop
-   custom property Home.tsx sets); nothing extra is ever requested on a
-   phone. */
+/* Home overrides the legacy global styles by specificity. On phones
+   the player sits flush below the header tabs. */
 
 main.page-home .home-hero {
   display: block;
@@ -34,7 +19,7 @@ main.page-home .home-media {
 
 main.page-home .home-title {
   width: min(84%, 410px);
-  margin: 0 0 clamp(32px, 4.3vw, 68px);
+  margin: 0 0 clamp(24px, 3vw, 42px);
   transform: none;
 }
 
@@ -95,6 +80,10 @@ main.page-home .home-vods-link svg {
 }
 
 @media (min-width: 701px) and (max-width: 820px) {
+  main.page-home .home-watch-event {
+    padding-inline: 8px;
+  }
+
   main.page-home .home-watch-event svg {
     display: none;
   }
@@ -620,7 +609,7 @@ main.page-home .home-all-matches svg {
 
 main.page-home .home-match-grid {
   display: grid;
-  gap: 22px;
+  gap: clamp(16px, 1.5vw, 26px);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -701,36 +690,28 @@ main.page-home .home-match-info small {
   font-size: 15px;
 }
 
-/* Desktop — the December 18 Ringside hero ---------------------------------- */
-/* 450/780 columns over a near-black canvas; the selected clip's poster is
-   the still gameplay backdrop, fading to black across the left under the
-   brand. At 1440 the gutters are 6vw (the shell --pad token resolves to
-   exactly that) and the hero stands about 604 tall with the player inset
-   46 from the top. */
-
+/* Keep the header, both rows and footer aligned on wide screens. */
 @media (min-width: 701px) {
+  .site-shell:has(> main.page-home) {
+    --pad: max(6vw, 50% - 770px);
+  }
+
+  main.page-home .home-hero,
+  main.page-home .home-lower {
+    display: grid;
+    gap: clamp(20px, 3vw, 56px);
+    grid-template-columns: minmax(0, 514fr) minmax(0, 970fr);
+  }
+
   main.page-home .home-hero {
     align-items: center;
-    background:
-      linear-gradient(90deg, #100e14b5, #100d14bb 30%, #0b0b0efc 51%),
-      linear-gradient(transparent 60%, #0e0e11),
-      var(--kw-backdrop, none) left center / 1510px auto no-repeat,
-      #0b0b0e;
-    display: grid;
-    gap: clamp(20px, 2.4vw, 36px);
-    grid-template-columns: minmax(0, 450fr) minmax(0, 780fr);
-    min-height: 604px;
-    padding: 0 var(--pad);
+    background: radial-gradient(ellipse 630px 480px at calc(var(--pad) + min(14vw, 220px)) 54%, #39131b88, transparent), #0d0d10;
+    padding: clamp(24px, 2.5vw, 38px) var(--pad);
   }
 
   main.page-home .home-brand {
     align-self: center;
     display: block;
-  }
-
-  main.page-home .home-media {
-    align-self: start;
-    margin-top: 46px;
   }
 
   main.page-home .home-motion {
@@ -818,23 +799,27 @@ main.page-home .home-match-info small {
 
   main.page-home .home-lower {
     align-items: start;
-    display: grid;
-    gap: clamp(20px, 2.4vw, 36px);
-    grid-template-columns: minmax(0, 450fr) minmax(0, 780fr);
-    padding: 32px var(--pad) 0;
+    border-top: 1px solid var(--line);
+    padding: 30px var(--pad) 0;
   }
 
   main.page-home .home-next {
-    border-right: 1px solid var(--line);
-    padding: 0 36px 0 0;
+    border-right: 0;
+    padding: 0;
   }
 
-  main.page-home .home-next h2 {
-    font-size: 34px;
+  main.page-home .home-next h2,
+  main.page-home .home-matches-heading {
+    font-size: clamp(24px, 2.5vw, 34px);
   }
 
-  main.page-home .home-next header {
-    padding: 0 0 20px;
+  main.page-home .home-next header,
+  main.page-home .home-matches-header {
+    padding-bottom: 16px;
+  }
+
+  main.page-home .home-album-card {
+    aspect-ratio: 1.86;
   }
 
   main.page-home .home-date {
@@ -872,15 +857,18 @@ main.page-home .home-match-info small {
   }
 }
 
-/* Wide desktop — the exact 450/780 tracks from the design, pushed apart
-   by the 6vw gutters. */
+/* Let the links sit below their headings when the album column is narrow. */
+@media (min-width: 701px) and (max-width: 999px) {
+  main.page-home .home-album-header,
+  main.page-home .home-matches-header {
+    flex-direction: column;
+    gap: 6px;
+  }
 
-@media (min-width: 1440px) {
-  main.page-home .home-hero,
-  main.page-home .home-lower {
-    gap: 0;
-    grid-template-columns: 450px 780px;
-    justify-content: space-between;
+  main.page-home .home-date {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
   }
 }
 

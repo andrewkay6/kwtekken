@@ -92,28 +92,6 @@ function stripComments(css) {
   return css.replace(/\/\*[\s\S]*?\*\//g, "");
 }
 
-/** Brace-matched @media blocks: condition plus [start, end) span. */
-function mediaRanges(css) {
-  const ranges = [];
-  const pattern = /@media\s*([^{]+)\{/g;
-  let match;
-
-  while ((match = pattern.exec(css)) !== null) {
-    let depth = 1;
-    let index = match.index + match[0].length;
-
-    while (index < css.length && depth > 0) {
-      if (css[index] === "{") depth += 1;
-      else if (css[index] === "}") depth -= 1;
-      index += 1;
-    }
-
-    ranges.push({ condition: match[1].trim(), start: match.index, end: index });
-  }
-
-  return ranges;
-}
-
 // ---------------------------------------------------------------------------
 // Visit selection and the four-clip budget across navigation
 // ---------------------------------------------------------------------------
@@ -367,7 +345,7 @@ describe("between-events panel data (real checked-in event)", () => {
 // Home hero structure (December 18 fidelity)
 // ---------------------------------------------------------------------------
 
-describe("home hero structure (December 18 fidelity)", () => {
+describe("home hero structure", () => {
   let sources = null;
 
   async function readSources() {
@@ -412,35 +390,13 @@ describe("home hero structure (December 18 fidelity)", () => {
     assert.match(css, /main\.page-home \.home-title-tekken \{\s*color: var\(--red\)/);
   });
 
-  it("drives the hero backdrop from the selected poster, desktop only", async () => {
+  it("keeps the clip poster in the player and uses a CSS glow behind the brand", async () => {
     const { home, css } = await readSources();
 
-    assert.match(home, /--kw-backdrop/);
-    assert.match(
-      home,
-      /entry\.posterUrl/,
-      "the backdrop reuses the poster the player already fetched — no separate request",
-    );
-
-    const stripped = stripComments(css);
-    const uses = [...stripped.matchAll(/var\(--kw-backdrop/g)].map((match) => match.index);
-    const ranges = mediaRanges(stripped);
-
-    assert.ok(uses.length >= 1, "the backdrop stack consumes the custom property");
-
-    for (const index of uses) {
-      const enclosing = ranges.filter((range) => index >= range.start && index < range.end);
-
-      assert.equal(enclosing.length, 1, "the backdrop is applied inside exactly one media block");
-      assert.match(
-        enclosing[0].condition,
-        /min-width: 701px/,
-        "desktop-only — a phone never requests the backdrop",
-      );
-    }
-
-    assert.match(css, /linear-gradient\(90deg, #100e14b5, #100d14bb 30%, #0b0b0efc 51%\)/);
-    assert.match(css, /var\(--kw-backdrop, none\) left center \/ 1510px auto no-repeat/);
+    assert.match(home, /poster=\{assets \? assets\.posterUrl : undefined\}/);
+    assert.doesNotMatch(home + css, /backdropPoster|--kw-backdrop/);
+    assert.match(css, /\.home-hero \{[^}]*background: radial-gradient\(/);
+    assert.doesNotMatch(css, /\.home-hero \{[^}]*url\(/);
   });
 
   it("keeps only the pause and sound circles with skip controls for prev/next", async () => {
@@ -517,14 +473,12 @@ describe("home hero structure (December 18 fidelity)", () => {
     assert.ok(scoped > 20, "the stylesheet really covers the home surface");
   });
 
-  it("matches the desktop Ringside proportions", async () => {
+  it("centers the desktop rows with a shared bounded gap and aligned columns", async () => {
     const { css } = await readSources();
 
-    assert.match(css, /min-height: 604px/, "the hero stands about 604 tall at 1440");
-    assert.match(css, /grid-template-columns: 450px 780px/, "the 450/780 columns at 1440");
-    assert.match(css, /justify-content: space-between/);
-    assert.match(css, /margin-top: 46px/, "the player top inset");
-    assert.match(css, /padding: 0 var\(--pad\)/, "6vw gutters at 1440 via the shell token");
+    assert.match(css, /--pad: max\(6vw, 50% - 770px\)/);
+    assert.match(css, /\.home-hero,\s*main\.page-home \.home-lower \{[^}]*gap: clamp\(20px, 3vw, 56px\)[^}]*grid-template-columns: minmax\(0, 514fr\) minmax\(0, 970fr\)/);
+    assert.doesNotMatch(css, /\.home-(?:hero|lower) \{[^}]*justify-content: space-between/);
     assert.match(css, /bottom: 29px/, "the control row");
     assert.match(css, /bottom: 14px/, "the segment row");
     assert.match(css, /height: 4px/, "thin desktop segments");

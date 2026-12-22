@@ -1,12 +1,6 @@
-// Home page — the December 18 KW Ringside layout. The hero is a full-bleed
-// band: the stacked KW / TEKKEN brand and its actions sit over a dark still
-// gameplay backdrop (desktop only, built from the selected clip's already
-// fetched poster via --kw-backdrop — no separate request, never on a phone),
-// fading to black across the left; the rotating highlights player stands 46px
-// from the top in the wide column. Below, the next-up panel (the real
-// upcoming event, or between events the newest album as a full-width cover
-// card) and, on desktop only, the two most recent matches. The phone layout
-// collapses to one edge-to-edge player flush below the tabs.
+// Desktop pairs the wordmark with the rotating highlights player, then
+// the next event or latest album with recent matches. Phones start with
+// the edge-to-edge player directly below the tabs.
 //
 // The visual design lives in ./home.css, scoped under main.page-home so it
 // overrides the legacy global rules by specificity. All playback logic lives
@@ -23,7 +17,6 @@
 
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type {
-  CSSProperties,
   KeyboardEvent as ReactKeyboardEvent,
   TouchEvent as ReactTouchEvent,
 } from "react";
@@ -63,11 +56,6 @@ type HighlightsState =
   | { phase: "loading" }
   | { phase: "ready"; clips: HighlightClip[]; selection: HighlightClip[]; eventName: string }
   | { phase: "fallback" };
-
-// The hero backdrop rides a CSS custom property that home.css consumes
-// inside its desktop media query; typing it explicitly keeps the style
-// object fully checked without an assertion.
-type HeroStyle = CSSProperties & { "--kw-backdrop"?: string };
 
 const LAST_YOUTUBE_VIDEO_KEY = "kwtekken:lastYoutubeVideoId";
 
@@ -209,7 +197,6 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
   const [highlights, setHighlights] = useState<HighlightsState>({ phase: "loading" });
   const [activeIndex, setActiveIndex] = useState(0);
   const [assets, setAssets] = useState<ClipAssets | null>(null);
-  const [backdropPoster, setBackdropPoster] = useState<string | null>(null);
   const [muted, setMuted] = useState(true);
   const [soundAvailable, setSoundAvailable] = useState(false);
   const [wantsPlayback, setWantsPlayback] = useState(false);
@@ -323,11 +310,6 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
         if (!mountedRef.current || assetsForRef.current !== clip.id) return;
 
         setAssets(entry);
-        // The hero backdrop (desktop only) is the first selected poster that
-        // loads — the very asset the player already fetched, so the still
-        // gameplay backdrop costs no extra request and never appears on a
-        // phone (home.css applies it inside the desktop media query only).
-        setBackdropPoster((current) => current ?? entry.posterUrl);
 
         const video = videoRef.current;
 
@@ -683,17 +665,12 @@ export function Home({ event, sourceUrl, playlistId, videoIds }: HomeProps) {
       ? `https://www.youtube-nocookie.com/embed/${fallbackVideoId}?list=${playlistId}&rel=0&vq=hd1440&hd=1`
       : "";
 
-  const heroStyle: HeroStyle | undefined = backdropPoster
-    ? { "--kw-backdrop": `url("${backdropPoster}")` }
-    : undefined;
-
   return (
     <>
       <section
         aria-label="KW Tekken highlights"
         className="home-hero"
         id="top"
-        style={heroStyle}
       >
         <div className="home-brand">
           <h1 className="home-title">
