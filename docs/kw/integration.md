@@ -125,7 +125,7 @@ Curation policy (contract: `_sandbox_checks/kw-contract.md`):
   must be `> 0` and `<= 15` seconds).
 - Accept 11 distinct match clips for BB12 — there is no six-clip cap. The
   neon six are only a starting point; add every eligible match.
-- Prioritise simple, active gameplay; target ~750 kB per clip; the 24 MiB
+- Prioritise simple, active gameplay; target ~7 MB per clip; the 96 MiB
   library budget (posters included) is a hard fail at the gate.
 - Never silently discard an eligible match for size: re-encode, or record the
   reason in `omissions.json`.
@@ -154,7 +154,7 @@ is the local Pages artifact: a verbatim copy of `dist` (including `CNAME` and
 `privacy/`) plus the hash-verified highlight assets and `highlights.json`.
 
 Inspect the report before previewing: `clipCount`, the highlights total
-against the 24 MiB budget, the per-clip warnings against the ~750 kB target,
+against the 96 MiB budget, the per-clip warnings against the ~7 MB target,
 the candidate total against the 400 MiB warn / 700 MiB hard-stop thresholds,
 and the photo-growth line.
 

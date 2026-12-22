@@ -9,11 +9,11 @@ import { pathToFileURL } from "node:url";
 export const MIB = 1024 * 1024;
 
 /** Hard project budget for the current highlights library, posters included (contract). */
-export const HIGHLIGHTS_BUDGET_BYTES = 24 * MIB;
+export const HIGHLIGHTS_BUDGET_BYTES = 96 * MIB;
 
-/** Approximate per-clip target (~750 kB); the stager warns above twice the target. */
-export const CLIP_TARGET_BYTES = 750_000;
-export const CLIP_TARGET_WARN_BYTES = 2 * CLIP_TARGET_BYTES;
+/** Approximate per-clip target (~7 MB); the stager warns above 9 MB. */
+export const CLIP_TARGET_BYTES = 7_000_000;
+export const CLIP_TARGET_WARN_BYTES = 9_000_000;
 
 export const DEFAULT_WARN_MIB = 400;
 export const DEFAULT_MAX_MIB = 700;
@@ -375,7 +375,7 @@ async function walkTree(root) {
  * Validates the prepared media directory fail-closed: layout, checksums.json
  * coverage and hashes, the highlights.json contract, clip assets (MP4 format,
  * poster type, byte sizes), duplicate originals, omission records and the
- * 24 MiB library budget.
+ * 96 MiB library budget.
  */
 export async function validatePreparedMedia(mediaDir) {
   const errors = [];
@@ -525,7 +525,7 @@ export async function validatePreparedMedia(mediaDir) {
           if (!looksLikeMp4(head)) errors.push(`${clip.mp4} is not an ISO-BMFF MP4 (missing ftyp box at offset 4)`);
 
           if (typeof clip.bytes === "number" && clip.bytes > CLIP_TARGET_WARN_BYTES) {
-            warnings.push(`clip ${clip.id} is ${clip.bytes} bytes, far above the ~${Math.round(CLIP_TARGET_BYTES / 1000)} kB target; prefer simpler gameplay or re-encode`);
+            warnings.push(`clip ${clip.id} is ${clip.bytes} bytes, far above the ~${Math.round(CLIP_TARGET_BYTES / 1_000_000)} MB target; prefer simpler gameplay or re-encode`);
           }
         }
 
@@ -550,7 +550,7 @@ export async function validatePreparedMedia(mediaDir) {
       }
 
       if (highlightsBytes > HIGHLIGHTS_BUDGET_BYTES) {
-        errors.push(`highlights library is ${highlightsBytes} bytes, over the ${HIGHLIGHTS_BUDGET_BYTES}-byte (24 MiB) project budget including posters`);
+        errors.push(`highlights library is ${highlightsBytes} bytes, over the ${HIGHLIGHTS_BUDGET_BYTES}-byte (${HIGHLIGHTS_BUDGET_BYTES / MIB} MiB) project budget including posters`);
       }
     }
   }

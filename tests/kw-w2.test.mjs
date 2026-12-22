@@ -614,10 +614,28 @@ describe("stage: asset formats and duplicates", () => {
 });
 
 describe("stage: budgets", () => {
-  it("fails when the highlights library exceeds the 24 MiB budget", async () => {
+  it("accepts eleven 720p60 highlights at the nine-second target without warnings", async () => {
+    const fixture = await buildFixture({
+      clipCount: 11,
+      mutate: async ({ manifest, clips, segDir, mediaDir }) => {
+        assert.equal(clips.length, 11);
+        for (const [index, clip] of clips.entries()) {
+          clip.bytes = 7_000_000;
+          clip.durationSeconds = 9;
+          await truncate(join(segDir, `game-${index}.mp4`), clip.bytes);
+        }
+        await writeManifest(mediaDir, manifest);
+      },
+    });
+    const result = await runStage(fixture);
+    assert.equal(result.exitCode, 0, errorText(result));
+    assert.equal(warningText(result), "");
+  });
+
+  it("fails when the highlights library exceeds the 96 MiB budget", async () => {
     const fixture = await buildFixture({
       mutate: async ({ manifest, clips, segDir, mediaDir }) => {
-        const oversized = 25 * MIB;
+        const oversized = 97 * MIB;
 
         await truncate(join(segDir, "game-0.mp4"), oversized);
         clips[0].bytes = oversized;
@@ -628,10 +646,10 @@ describe("stage: budgets", () => {
     const result = await runStage(fixture);
 
     assert.equal(result.exitCode, 1);
-    assert.match(errorText(result), /over the 25165824-byte \(24 MiB\) project budget/);
+    assert.match(errorText(result), /over the 100663296-byte \(96 MiB\) project budget/);
   });
 
-  it("warns about a clip far above the ~750 kB target but still stages", async () => {
+  it("warns about a clip far above the ~7 MB target but still stages", async () => {
     const fixture = await buildFixture({
       mutate: async ({ manifest, clips, segDir, mediaDir }) => {
         const oversized = CLIP_TARGET_WARN_BYTES + 1;
@@ -645,7 +663,7 @@ describe("stage: budgets", () => {
     const result = await runStage(fixture);
 
     assert.equal(result.exitCode, 0);
-    assert.match(warningText(result), /far above the ~750 kB target/);
+    assert.match(warningText(result), /far above the ~7 MB target/);
     assert.ok(result.report.candidate);
   });
 

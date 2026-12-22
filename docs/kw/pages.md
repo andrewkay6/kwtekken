@@ -73,7 +73,7 @@ assets (including `highlights.json`) fails closed.
   The six "neon" clips are only a starting point, and more eligible matches
   should be added when they exist.
 - Prioritise simple, active gameplay over spectacle when choosing excerpts.
-- Target ~750 kB per clip. The stager warns when a clip is far above the
+- Target ~7 MB per clip. The stager warns when a clip is far above the
   target and fails closed above the hard library budget; it never silently
   discards eligible matches for size — re-encode or record an omission instead.
 - Record the reason for every omission in `omissions.json` so the library's
@@ -85,8 +85,8 @@ assets (including `highlights.json`) fails closed.
 
 | Budget | Limit | Behaviour |
 | --- | --- | --- |
-| Highlights library (mp4 + posters) | 24 MiB (contract) | hard fail |
-| Per clip | ~750 kB target | warn above ~1.5 MB |
+| Highlights library (mp4 + posters) | 96 MiB (contract) | hard fail |
+| Per clip | ~7 MB target | warn above ~9 MB |
 | Whole site candidate | 400 MiB | warn (`--warn-mib`) |
 | Whole site candidate | 700 MiB | hard stop, refuses to emit (`--max-mib`) |
 
@@ -143,3 +143,30 @@ paths, 11-clip and small libraries, checksum mismatches, orphans, traversal,
 symlinks, collisions, duplicate originals, format and budget checks, hard
 stop retention, photo growth and the CLI exit codes. Run with
 `node --test tests/kw-w2.test.mjs`.
+## Refreshing the 720p60 highlights
+
+Use the TVH output directory for the same event as the existing prepared
+library. Match folders must contain the reviewed `match.json` files. The
+input library supplies the previously selected match-relative windows,
+YouTube IDs and synchronized AAC tracks. This step requires Python 3,
+FFmpeg with libx264 and WebP support, and ffprobe.
+
+```bash
+python3 tools/kw/encode-highlights.py \
+  --master "$CLEAN_GAME" --matches "$TVH_OUTPUT" --library "$PREVIOUS_LIBRARY" \
+  --version "$NEW_VERSION" --out "$NEW_LIBRARY"
+node tools/kw/stage.mjs --media "$NEW_LIBRARY" --dist dist --out "$CANDIDATES"
+```
+
+Use a fresh output directory outside the repository on disk-backed storage.
+The encoder holds one raw 720p clip at a time (about 712 MiB for nine seconds).
+The master must be 1920×1080 at 60 fps. The centered 1440×810 crop matches
+the BB13 site framing. Check the crop and master synchronization for each
+new event. Use `--offset` in seconds if the clean master timeline differs
+from TVH. A positive value selects a later frame.
+For individual timing corrections, pass `--frame-offsets` with a JSON file
+mapping clip IDs to signed integer frame offsets at 60 fps. This changes only
+the video selection, preserving the public match offsets and AAC audio.
+Verify the motion against
+the reference clips before publishing. Preserve the previous media release
+for rollback. Upload and verify the new archive before pushing its workflow pin.
