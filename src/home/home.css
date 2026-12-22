@@ -912,6 +912,37 @@ main.page-home .home-match-info small {
     height: 100%;
   }
 
+  main.page-home .home-date {
+    gap: 12px;
+    margin: 10px 0 12px;
+  }
+
+  main.page-home .home-date-box {
+    font-size: 12px;
+    padding: 6px 10px 5px;
+  }
+
+  main.page-home .home-date-box strong {
+    font-size: 24px;
+    height: 26px;
+  }
+
+  main.page-home .home-date-info h3 {
+    font-size: clamp(17px, 2svh, 20px);
+    margin: 0 0 2px;
+  }
+
+  main.page-home .home-date-info small {
+    font-size: clamp(12.5px, 1.5svh, 14px);
+    margin-top: 2px;
+  }
+
+  main.page-home .home-panel-action {
+    font-size: 14px;
+    margin-top: 10px;
+    min-height: 40px;
+  }
+
   main.page-home .home-match-card {
     display: grid;
     align-items: center;
@@ -963,6 +994,16 @@ main.page-home .home-match-info small {
 
   main.page-home .home-next header {
     padding-bottom: 12px;
+  }
+
+  main.page-home .home-date {
+    gap: 14px;
+    margin: 12px 0 14px;
+  }
+
+  main.page-home .home-panel-action {
+    margin-top: 12px;
+    min-height: 42px;
   }
 }
 
