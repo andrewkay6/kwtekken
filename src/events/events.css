@@ -6,7 +6,7 @@
    scale with the viewport and collapse to 20px on mobile. */
 
 .events-page {
-  padding: 0 var(--pad) 72px;
+  padding: 0 var(--pad);
   width: 100%;
 }
 
@@ -17,7 +17,7 @@
   display: grid;
   gap: 5vw;
   grid-template-columns: 1.38fr 1fr;
-  margin-top: 54px;
+  margin-top: clamp(16px, 12svh - 70px, 54px);
 }
 
 .events-primary {
@@ -29,7 +29,7 @@
 .events-figure {
   background: var(--panel);
   border-radius: 7px;
-  height: 352px;
+  height: clamp(240px, 42svh, 352px);
   margin: 0;
   overflow: hidden;
   position: relative;
@@ -125,7 +125,7 @@
   display: flex;
   font-size: 18px;
   gap: 18px;
-  min-height: 74px;
+  min-height: clamp(56px, 8.5svh, 74px);
   transition: background 160ms ease;
 }
 
@@ -490,11 +490,11 @@ a.events-track:focus-visible svg {
 
 @media (max-width: 700px) {
   .events-page {
-    padding: 0 0 56px;
+    padding: 0;
   }
 
   .events-detail {
-    padding: 0 20px 56px;
+    padding: 0 20px;
   }
 
   .events-grid {
@@ -505,6 +505,27 @@ a.events-track:focus-visible svg {
   .events-figure {
     border-radius: 0;
     height: 211px;
+  }
+
+  .events-group {
+    height: clamp(114px, 35svh - 145px, 211px);
+  }
+
+  .events-group + .events-info {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin-top: 12px;
+  }
+
+  .events-group + .events-info h2 {
+    margin-bottom: 0;
+  }
+
+  .events-group + .events-info .button {
+    grid-area: 1 / 2 / 3;
+    margin-top: 0;
+    padding-inline: 14px;
   }
 
   .events-figure h2 {
@@ -531,8 +552,8 @@ a.events-track:focus-visible svg {
 
   .events-archive {
     border-top: 1px solid var(--line);
-    margin: 30px 20px 0;
-    padding-top: 23px;
+    margin: 14px 20px 0;
+    padding-top: 14px;
   }
 
   .events-archive h2 {
@@ -543,7 +564,7 @@ a.events-track:focus-visible svg {
   .events-row {
     font-size: 16px;
     gap: 10px;
-    min-height: 59px;
+    min-height: clamp(46px, 5.8svh, 59px);
   }
 
   .events-row-date {

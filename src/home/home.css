@@ -884,3 +884,91 @@ main.page-home .home-match-info small {
     position: absolute;
   }
 }
+
+/* On shorter desktops, trade card height for width and keep the player 16:9. */
+@media (min-width: 1000px) and (max-height: 1280px) {
+  .site-shell:has(> main.page-home) {
+    --pad: max(6vw, 50% - clamp(450px, 90svh - 195px, 770px));
+  }
+
+  main.page-home .home-hero {
+    padding-block: clamp(12px, 5svh - 24px, 38px);
+  }
+
+  main.page-home .home-lower {
+    padding-top: clamp(12px, 2svh, 24px);
+  }
+
+  main.page-home .home-next header,
+  main.page-home .home-matches-header {
+    padding-bottom: 10px;
+  }
+
+  main.page-home .home-album-card {
+    aspect-ratio: 3.2;
+  }
+
+  main.page-home .home-album-card img {
+    height: 100%;
+  }
+
+  main.page-home .home-match-card {
+    display: grid;
+    align-items: center;
+    grid-template-columns: clamp(100px, 36svh - 144px, 54%) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  main.page-home .home-meta {
+    margin-top: 10px;
+  }
+
+  main.page-home .home-meta-copy h3 {
+    font-size: clamp(22px, 2.7svh, 29px);
+  }
+
+  main.page-home .home-match-info small {
+    font-size: clamp(13px, 1.6svh, 15px);
+  }
+
+  main.page-home .home-match-info {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  main.page-home .home-match-info h3 {
+    display: flex;
+    flex-wrap: wrap;
+    font-size: clamp(17px, 2svh, 22px);
+  }
+}
+
+@media (max-width: 700px) {
+  main.page-home .home-meta {
+    padding-block: 10px;
+  }
+
+  main.page-home .home-meta-copy h3 {
+    font-size: clamp(22px, 6.3vw, 29px);
+  }
+
+  main.page-home .home-watch-link {
+    margin-top: 6px;
+    min-height: 36px;
+  }
+
+  main.page-home .home-next {
+    padding-top: 16px;
+  }
+
+  main.page-home .home-next header {
+    padding-bottom: 12px;
+  }
+}
+
+/* Keep the album link available below the full-width player on short phones. */
+@media (max-width: 700px) and (max-height: 760px) {
+  main.page-home .home-album-card img {
+    max-height: clamp(108px, 70svh - 360px, 180px);
+  }
+}

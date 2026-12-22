@@ -270,8 +270,8 @@ h3 {
   font-weight: 700;
   gap: 22px;
   justify-content: flex-start;
-  margin: 35px var(--pad) 0;
-  padding: 24px 0 36px;
+  margin: clamp(12px, 2svh, 28px) var(--pad) 0;
+  padding: clamp(10px, 1.5svh, 22px) 0;
 }
 
 .site-footer a {
@@ -989,10 +989,8 @@ h3 {
   .site-footer {
     color: #c2c2c9;
     font-size: 14px;
-    gap: 20px;
+    gap: clamp(6px, 3vw, 16px);
     justify-content: center;
-    margin: 29px 20px 0;
-    padding-top: 23px;
   }
 
   .footer-dot {
@@ -1013,5 +1011,18 @@ h3 {
   *::before,
   *::after {
     transition-duration: 0.01ms !important;
+  }
+}
+
+@media (min-width: 701px) and (max-height: 900px) {
+  :root {
+    --header-height: 68px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 780px) {
+  :root {
+    --brand-height: 54px;
+    --tabs-height: 44px;
   }
 }

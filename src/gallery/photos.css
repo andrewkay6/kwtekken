@@ -1,18 +1,11 @@
-/* KW Tekken photo galleries — Event Photos album mosaic and fullscreen
-   viewer. Near-black canvas, red accent, compact slanted display headings,
-   full-bleed rounded cards with the title/count/chevron riding on the image
-   over a readable lower gradient. Fluid from 320px to wide desktop: row
-   heights are pinned to the design reference widths (320px top row / ~245px
-   rows at 1440; 201px / 164px at 390) and scale with the viewport in
-   between instead of snapping between fixed sizes. Page chrome is
-   self-contained here; token fallbacks mirror src/styles.css so the page
-   stays coherent when rendered standalone. */
+/* Album covers scale with available desktop height. Phones use one column
+   and size covers by width to keep the gallery readable. */
 
 /* Page container: 6vw gutters on desktop, 20px on phones, no width cap —
    the mosaic runs edge to edge between the gutters. */
 .photos-layout {
   margin: 0 auto;
-  padding: 48px var(--pad, clamp(20px, 6vw, 120px)) 72px;
+  padding: clamp(20px, 3svh, 48px) var(--pad, clamp(20px, 6vw, 120px)) 0;
   width: 100%;
 }
 
@@ -42,17 +35,12 @@
   margin: 0;
 }
 
-/* Album mosaic -------------------------------------------------------------
-   Three columns with 22px gaps. The first card spans two columns and the
-   first two cards form the taller top row; the final card's span comes from
-   mosaicSpans() and only widens when that exactly fills the last row. */
-
+/* The first two albums share the taller lead row on larger screens. */
 .album-grid {
-  /* 22.22vw is 320px at 1440; 17.01vw is ~245px at 1440. */
-  --album-hero: clamp(260px, 22.22vw, 340px);
-  --album-row: clamp(200px, 17.01vw, 260px);
+  --album-hero: clamp(172px, 22svh, 340px);
+  --album-row: clamp(136px, 16svh, 260px);
   display: grid;
-  gap: 22px;
+  gap: clamp(14px, 1.5svh, 22px);
   grid-template-columns: repeat(3, minmax(0, 1fr));
   list-style: none;
   margin: 0;
@@ -366,7 +354,7 @@
 
 @media (max-width: 700px) {
   .photos-layout {
-    padding: 36px 20px 56px;
+    padding: 36px 20px 0;
   }
 
   .album-grid {
@@ -430,5 +418,18 @@
   .viewer-thumb img {
     height: 42px;
     width: 42px;
+  }
+}
+
+/* A fourth column lets the album covers stay readable on wide laptops. */
+@media (min-width: 1000px) and (max-height: 1000px) {
+  .album-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    --album-row: clamp(140px, 32svh - 86px, 230px);
+    --album-hero: var(--album-row);
+  }
+
+  .album-overlay {
+    inset: auto 14px 14px 16px;
   }
 }

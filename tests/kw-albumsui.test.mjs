@@ -291,21 +291,13 @@ describe("Photos component pins", () => {
 });
 
 describe("photos.css design pins", () => {
-  it("pins the desktop mosaic: three columns, 22px gaps, 320px top row at 1440", async () => {
+  it("sizes desktop album rows by height and adds a column on wide laptops", async () => {
     const css = await readFile(STYLES_PATH, "utf8");
 
     assert.match(css, /grid-template-columns: repeat\(3, minmax\(0, 1fr\)\)/);
-    assert.match(css, /gap: 22px/);
-
-    const hero = css.match(/--album-hero: clamp\((\d+)px, ([\d.]+)vw/);
-
-    assert.ok(hero, "the hero row height is a fluid clamp");
-    assert.equal(Math.round((parseFloat(hero[2]) / 100) * 1440), 320, "320px at 1440");
-
-    const row = css.match(/--album-row: clamp\((\d+)px, ([\d.]+)vw/);
-
-    assert.ok(row, "the row height is a fluid clamp");
-    assert.equal(Math.round((parseFloat(row[2]) / 100) * 1440), 245, "~245px at 1440");
+    assert.match(css, /--album-hero: clamp\(172px, 22svh, 340px\)/);
+    assert.match(css, /--album-row: clamp\(136px, 16svh, 260px\)/);
+    assert.match(css, /@media \(min-width: 1000px\) and \(max-height: 1000px\)\s*\{\s*\.album-grid \{[^}]*repeat\(4,/);
     assert.match(css, /nth-child\(-n \+ 2\)/, "the first two cards own the top row");
     assert.match(css, /\.album-card:first-child \.album-cover/, "the hero crop sits high");
   });
@@ -314,7 +306,7 @@ describe("photos.css design pins", () => {
     const css = await readFile(STYLES_PATH, "utf8");
 
     assert.match(css, /@media \(max-width: 700px\)/);
-    assert.match(css, /padding: 36px 20px 56px/, "20px gutters on phones");
+    assert.match(css, /padding: 36px 20px 0/, "20px gutters on phones");
     assert.match(css, /grid-template-columns: 1fr/);
     assert.match(css, /gap: 12px/);
     assert.match(css, /grid-column: auto/, "mosaic spans collapse on one column");
@@ -349,7 +341,7 @@ describe("photos.css design pins", () => {
 
     assert.match(
       css,
-      /padding: 48px var\(--pad, clamp\(20px, 6vw, 120px\)\) 72px/,
+      /padding: clamp\(20px, 3svh, 48px\) var\(--pad, clamp\(20px, 6vw, 120px\)\) 0/,
       "6vw gutters on desktop via the shell token",
     );
     assert.match(css, /color: var\(--red, #ff474f\)/, "the red accent");
